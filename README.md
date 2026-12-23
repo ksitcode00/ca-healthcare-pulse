@@ -79,5 +79,6 @@ node --test tests/test_frontend.mjs
 ## Honest Limitations
 
 - **Observational design:** Regressions document associations, not causal treatment effects. The 2023–24 Medi-Cal unwinding DiD interaction is null (`p = 0.403`).
+- **Automated monthly refresh (quality-gated):** `.github/workflows/refresh-data.yml` runs on the 1st of each month (and on manual dispatch), rebuilding DuckDB, `dbt run`/`dbt test`, models, and JSON exports. It only commits and redeploys GitHub Pages when **all 18 SQL QA checks, 16 `dbt` tests, `pytest`, and `node --test` pass** and substantive data changed; annual files whose agency URLs rotate (e.g., `hadr-2024.xlsx`) require a yearly URL bump.
 - **Revenue accounting boundary:** HCAI HADR 2024 `NETRV_*` combines inpatient + outpatient net patient revenue per payer (so per-discharge ratios are higher than 2015 inpatient-only benchmarks). Both are labeled clearly and never mixed.
 - **Privacy suppression:** Small-cell suppression in HCAI PQI (`258` rows), county payer (`39` rows), and CMS HRRP (`963` rows) is strictly preserved as `NULL` + boolean flags and never coerced to zero.

@@ -25,6 +25,7 @@
       meta_crosswalk_lbl: "OSHPD↔CCN crosswalk",
       meta_qa_lbl: "SQL QA checks",
       meta_dbt_lbl: "dbt-duckdb tests",
+      meta_refresh_lbl: "Last data refresh",
       glossary_title: "Plain-Language Metric Guide",
       glossary_desc: "Quick definitions for healthcare and government terms used across this dashboard.",
       kpi1_lbl: "Statewide Preventable Rate",
@@ -157,6 +158,7 @@
       meta_crosswalk_lbl: "OSHPD↔CCN 医院匹配",
       meta_qa_lbl: "SQL 质检项",
       meta_dbt_lbl: "dbt-duckdb 测试",
+      meta_refresh_lbl: "数据更新时间",
       glossary_title: "核心指标通俗指南",
       glossary_desc: "帮助非医疗背景的招聘经理与政策读者在 10 秒内看懂关键术语。",
       kpi1_lbl: "加州可预防住院率",
@@ -324,6 +326,12 @@
     document.getElementById("metaCrosswalk").textContent = `${m.crosswalk_match_pct.toFixed(1)}%`;
     document.getElementById("metaQA").textContent = `${m.qa_passed} / ${m.qa_total} PASS`;
     document.getElementById("metaDbt").textContent = `${DATA.dbt_summary.tests_passed} / ${DATA.dbt_summary.tests_total} PASS`;
+    const refreshDate = (m.generated_at_utc || "").slice(0, 10) || "—";
+    document.getElementById("metaRefresh").textContent = `${refreshDate} (UTC)`;
+    const fr = document.getElementById("footerRefresh");
+    if (fr) fr.textContent = LANG === "zh"
+      ? `数据更新时间：${refreshDate} (UTC) · 每月自动校验刷新`
+      : `Data refreshed: ${refreshDate} (UTC) · Monthly quality-gated refresh`;
 
     document.getElementById("kpiPqi").textContent = fmtNum(m.statewide_pqi90_2024, 1);
     document.getElementById("kpi1Sub").textContent = LANG === "zh"
