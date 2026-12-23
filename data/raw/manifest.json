@@ -1,8 +1,8 @@
 {
-  "generated_at_utc": "2026-12-23T04:15:12.510154+00:00",
-  "total_datasets": 10,
-  "total_records": 98502,
-  "total_bytes": 21358237,
+  "generated_at_utc": "2026-12-23T04:36:06.610418+00:00",
+  "total_datasets": 14,
+  "total_records": 117265,
+  "total_bytes": 24011897,
   "datasets": [
     {
       "id": "hcai_pqi_county",
@@ -21,6 +21,15 @@
       "bytes": 723735,
       "records": 9114,
       "sha256": "08d2a0f1cc8bc76e2698e691f16f588a2e0a5bea58db1a6b6275b7c3aa178d88"
+    },
+    {
+      "id": "hcai_payer_county_2012_2023",
+      "filename": "hcai_payer_county.csv",
+      "source": "CA HCAI / CHHS Open Data (Inpatient Expected Payer by County)",
+      "url": "https://data.chhs.ca.gov/dataset/44f54d54-e12c-4c06-b32e-924ecf4410d5/resource/6365cd77-61c5-4cda-a6cb-4f052fcf3949/download/expectedpayerpddmasked_.csv",
+      "bytes": 257722,
+      "records": 7210,
+      "sha256": "37027608ac1af3f05afb19a1d5f61603d5b57c05ab79e86efc9a9763f2aee913"
     },
     {
       "id": "hcai_payer_discharges",
@@ -77,6 +86,42 @@
       "sha256": "d50f58b8a3a263a4cf6992a216d3fca4d1e73a4c3ec65e9800bbfa08cc95820a"
     },
     {
+      "id": "hcai_hadr_2024",
+      "filename": "hcai_hadr_2024.xlsx",
+      "source": "CA HCAI 2024 CY Hospital Annual Selected File (Oct 2026 Extract)",
+      "url": "https://data.chhs.ca.gov/dataset/ea0c8ca9-023e-46a3-b95b-b9d4ab8ec195/resource/2be133b0-7414-404c-a183-c7573f8ee18e/download/hadr-2024.xlsx",
+      "bytes": 780546,
+      "records": 444,
+      "sha256": "15aa531637a0af250ed7796e84a20ee77967f50e2a3d79f980094752c6ddd383"
+    },
+    {
+      "id": "hcai_facility_crosswalk",
+      "filename": "hcai_facility_crosswalk.xlsx",
+      "source": "CA HCAI ELMS-ASPEN-OSHPD Licensed Facility Crosswalk (Oct 2024)",
+      "url": "https://data.chhs.ca.gov/dataset/e89100fd-1f1d-4a37-8205-d588aa42e5a1/resource/e083f267-43bf-427b-9ee3-f53faaff5d7e/download/elms_aspen_oshpd_cw_oct2024xlsx.xlsx",
+      "bytes": 1593592,
+      "records": 15553,
+      "sha256": "99488d02787202b4be0957070ecd2d216465bf8144aab4e5e1442383f3fd1079"
+    },
+    {
+      "id": "hcai_provider_supply",
+      "filename": "hcai_provider_supply.csv",
+      "source": "CA HCAI Provider Supply & Preventable Hospitalizations by County",
+      "url": "https://data.chhs.ca.gov/dataset/c0d55328-c409-4fbb-ac34-7bbb2e322c16/resource/ca487abe-a1bf-4dc2-9ce7-898a4d0d2738/download/pqiphysicians.csv",
+      "bytes": 104951,
+      "records": 1218,
+      "sha256": "e09c1dcf0b681dc0cc013805c5a70997595b7ea241b19397935ab52d9167a0bc"
+    },
+    {
+      "id": "hcai_physician_retirement",
+      "filename": "hcai_physician_retirement.csv",
+      "source": "CA HCAI Physician Retirement Projections by County",
+      "url": "https://data.chhs.ca.gov/dataset/c0d55328-c409-4fbb-ac34-7bbb2e322c16/resource/00483875-fba9-4189-9109-aee0393a4a6e/download/physicianretirement.csv",
+      "bytes": 174571,
+      "records": 1548,
+      "sha256": "3b68761235f7074a353faf8bed5100c20d07736ebd9b1d8aa0daf16e9c5e1363"
+    },
+    {
       "id": "cms_medicare_drg_ca",
       "filename": "cms_medicare_drg_ca.json",
       "source": "CMS Medicare Inpatient Hospitals by Provider & Service (CA)",
@@ -84,15 +129,6 @@
       "bytes": 8208442,
       "records": 13302,
       "sha256": "c9b3e3607cbe35ff4cfa3bf0c801affbab2e7aa354eec13f5924adab424a09ea"
-    },
-    {
-      "id": "hcai_payer_county_2012_2023",
-      "filename": "hcai_payer_county.csv",
-      "source": "CA HCAI / CHHS Open Data (Inpatient Expected Payer by County)",
-      "url": "https://data.chhs.ca.gov/dataset/44f54d54-e12c-4c06-b32e-924ecf4410d5/resource/6365cd77-61c5-4cda-a6cb-4f052fcf3949/download/expectedpayerpddmasked_.csv",
-      "bytes": 257722,
-      "records": 7210,
-      "sha256": "37027608ac1af3f05afb19a1d5f61603d5b57c05ab79e86efc9a9763f2aee913"
     }
   ]
 }

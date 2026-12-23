@@ -22,8 +22,10 @@ jobs:
           import json, pathlib
           p = json.loads(pathlib.Path('docs/data/dashboard_payload.json').read_text())
           assert len(p['counties']) == 58
-          assert len(p['qa_audit']) == 15
+          assert len(p['qa_audit']) == 18
+          assert len(p['sql_playground']) == 5
           assert all(q['status'] == 'PASS' for q in p['qa_audit'])
+          assert p['dbt_summary']['tests_passed'] == 16
           assert pathlib.Path('docs/CA_Healthcare_Policy_Brief.pdf').stat().st_size > 100000
           print('CI payload validation PASSED')
           "

@@ -14,3 +14,6 @@ CHK-12,Referential Integrity,CMS HRRP hospitals matched to CMS Hospital General 
 CHK-13,Referential Integrity,CMS Medicare DRG hospitals matched to CMS Hospital Info (>= 95%),98.9%,>= 95.0%,PASS
 CHK-14,Completeness,CDC PLACES SDOH & chronic burden covers all 58 counties,58,58,PASS
 CHK-15,Data Cleaning,Historical HCAI payer files normalized to canonical 58 counties,56 counties,<= 58,PASS
+CHK-16,Completeness,2024 HCAI comparable acute hospitals loaded with valid payer revenue,362 hospitals,>= 250,PASS
+CHK-17,Referential Integrity,CMS HRRP hospitals matched to HCAI OSHPD_ID via official crosswalk (>= 95%),100.0%,>= 95.0%,PASS
+CHK-18,Completeness,County provider supply covers all 58 counties with physician density,58 / 58 non-null,58 / 58,PASS

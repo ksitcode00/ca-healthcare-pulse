@@ -1,0 +1,8 @@
+ca_healthcare_pulse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "../warehouse/ca_healthcare.duckdb"
+      schema: dbt_analytics
+      threads: 4

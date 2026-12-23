@@ -11,6 +11,11 @@ Sources:
   7. CMS Data API: Medicare Inpatient Hospitals by Provider & Service (CA MS-DRG)
   8. CDC PLACES (Socrata API): California County Health, Chronic Burden & SDOH
   9. Code for America: California 58-County GeoJSON boundary file
+ 10. CA HCAI Inpatient Expected Payer by County (2012-2025)
+ 11. CA HCAI 2024 CY Hospital Annual Selected File (financials & payer revenue, Oct 2026 extract)
+ 12. CA HCAI Official Facility Crosswalk (ELMS-ASPEN-OSHPD, Oct 2024)
+ 13. CA HCAI Provider Supply & Preventable Hospitalizations by County
+ 14. CA HCAI Physician Retirement Projections by County
 """
 
 from __future__ import annotations
@@ -27,7 +32,9 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 RAW_DIR.mkdir(parents=True, exist_ok=True)
 
-HEADERS = {"User-Agent": "ca-healthcare-pulse/1.0 (+https://github.com/ksitcode00/ca-healthcare-pulse)"}
+PROCESSED_DIR = ROOT / "data" / "processed"
+PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+HEADERS = {"User-Agent": "ca-healthcare-pulse/2.0 (+https://github.com/ksitcode00/ca-healthcare-pulse)"}
 
 DIRECT_FILES = [
     {
@@ -84,6 +91,30 @@ DIRECT_FILES = [
         "source": "Code for America (click_that_hood)",
         "url": "https://raw.githubusercontent.com/codeforamerica/click_that_hood/master/public/data/california-counties.geojson",
     },
+    {
+        "id": "hcai_hadr_2024",
+        "filename": "hcai_hadr_2024.xlsx",
+        "source": "CA HCAI 2024 CY Hospital Annual Selected File (Oct 2026 Extract)",
+        "url": "https://data.chhs.ca.gov/dataset/ea0c8ca9-023e-46a3-b95b-b9d4ab8ec195/resource/2be133b0-7414-404c-a183-c7573f8ee18e/download/hadr-2024.xlsx",
+    },
+    {
+        "id": "hcai_facility_crosswalk",
+        "filename": "hcai_facility_crosswalk.xlsx",
+        "source": "CA HCAI ELMS-ASPEN-OSHPD Licensed Facility Crosswalk (Oct 2024)",
+        "url": "https://data.chhs.ca.gov/dataset/e89100fd-1f1d-4a37-8205-d588aa42e5a1/resource/e083f267-43bf-427b-9ee3-f53faaff5d7e/download/elms_aspen_oshpd_cw_oct2024xlsx.xlsx",
+    },
+    {
+        "id": "hcai_provider_supply",
+        "filename": "hcai_provider_supply.csv",
+        "source": "CA HCAI Provider Supply & Preventable Hospitalizations by County",
+        "url": "https://data.chhs.ca.gov/dataset/c0d55328-c409-4fbb-ac34-7bbb2e322c16/resource/ca487abe-a1bf-4dc2-9ce7-898a4d0d2738/download/pqiphysicians.csv",
+    },
+    {
+        "id": "hcai_physician_retirement",
+        "filename": "hcai_physician_retirement.csv",
+        "source": "CA HCAI Physician Retirement Projections by County",
+        "url": "https://data.chhs.ca.gov/dataset/c0d55328-c409-4fbb-ac34-7bbb2e322c16/resource/00483875-fba9-4189-9109-aee0393a4a6e/download/physicianretirement.csv",
+    },
 ]
 
 CMS_DRG_BASE = (
@@ -131,6 +162,18 @@ def download_direct(item: dict) -> dict:
     elif dest.suffix == ".geojson":
         data = json.loads(dest.read_text(encoding="utf-8"))
         row_count = len(data.get("features", []))
+    elif dest.suffix == ".xlsx":
+        import pandas as pd
+        df = pd.read_excel(dest, dtype=str)
+        row_count = len(df)
+        csv_map = {
+            "hcai_hadr_2024.xlsx": "stg_raw_hadr_2024.csv",
+            "hcai_facility_crosswalk.xlsx": "stg_raw_crosswalk.csv",
+        }
+        if dest.name in csv_map:
+            out_csv = PROCESSED_DIR / csv_map[dest.name]
+            df.to_csv(out_csv, index=False, encoding="utf-8")
+            print(f"  converted -> data/processed/{out_csv.name} ({len(df):,} rows, {len(df.columns)} cols)", flush=True)
 
     print(f"  OK  {size:,} bytes | {row_count:,} records", flush=True)
     return {

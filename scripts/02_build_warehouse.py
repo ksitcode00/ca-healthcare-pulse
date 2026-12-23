@@ -24,10 +24,13 @@ SQL_FILES = [
 TABLEAU_EXPORTS = [
     ("mart_county_overview", "county_overview.csv"),
     ("mart_pqi_trends", "pqi_trends_icd10.csv"),
+    ("mart_pqi_panel_2016_2024", "pqi_panel_2016_2024.csv"),
     ("mart_county_payer_mix", "county_payer_mix.csv"),
+    ("mart_payer_financial_gap_2024", "payer_financial_gap_2024.csv"),
     ("mart_payer_financial_gap", "payer_financial_gap_2010_2015.csv"),
     ("mart_ed_recovery", "ed_recovery_2012_2025.csv"),
     ("mart_hospital_hrrp_equity", "hospital_hrrp_equity.csv"),
+    ("fact_county_provider_supply", "county_provider_supply.csv"),
     ("mart_medicare_drg_summary", "medicare_drg_summary.csv"),
     ("qa_audit_results", "qa_audit_results.csv"),
 ]

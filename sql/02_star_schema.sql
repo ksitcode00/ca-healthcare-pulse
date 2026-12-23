@@ -255,3 +255,160 @@ SELECT
     MAX(CASE WHEN measure_id = 'GHLTH'       THEN pct_value END) AS fair_poor_health_pct
 FROM stg_cdc_places
 GROUP BY county_name;
+
+-- Dimension 6: Official Hospital Crosswalk (OSHPD_ID / HCAI_ID <-> CMS 6-digit CCN)
+-- Prioritizes HADR 2024 exact acute reporting link, backfilled by official Oct 2024 ELMS-ASPEN-OSHPD crosswalk
+CREATE OR REPLACE TABLE dim_hospital_crosswalk AS
+WITH hadr_link AS (
+    SELECT
+        ccn,
+        oshpd_id,
+        'HADR_2024' AS link_source,
+        1 AS priority
+    FROM stg_hadr_2024
+    WHERE ccn IS NOT NULL AND oshpd_id IS NOT NULL
+      AND LENGTH(ccn) = 6
+      AND dis_total > 0
+),
+cw_link AS (
+    SELECT
+        ccn,
+        oshpd_id,
+        'ELMS_ASPEN_OSHPD' AS link_source,
+        2 AS priority
+    FROM stg_facility_crosswalk
+    WHERE ccn IS NOT NULL AND oshpd_id IS NOT NULL
+      AND LENGTH(ccn) = 6
+      AND (facility_type_desc ILIKE '%Hospital%' OR facility_type_desc = '')
+),
+unioned AS (
+    SELECT * FROM hadr_link
+    UNION ALL
+    SELECT * FROM cw_link
+)
+SELECT
+    ccn,
+    oshpd_id,
+    link_source
+FROM unioned
+QUALIFY ROW_NUMBER() OVER (PARTITION BY ccn ORDER BY priority, oshpd_id) = 1;
+
+-- Fact 7: 2024 CA HCAI Comparable Hospital Financials & Payer Mix (Hospital-level)
+-- Rolls up mid-year ownership-change split filings (e.g., UCI Health / UCLA 2024 acquisitions)
+-- to exactly 1 row per oshpd_id: sums flow metrics and keeps latest-period attributes.
+CREATE OR REPLACE TABLE fact_hospital_financial_2024 AS
+WITH comp AS (
+    SELECT h.*
+    FROM stg_hadr_2024 h
+    INNER JOIN dim_county c ON h.county_name = c.county_name
+    WHERE h.hospital_type = 'Comparable'
+),
+latest_attr AS (
+    SELECT
+        oshpd_id,
+        ccn,
+        facility_name,
+        county_name,
+        hospital_type,
+        ownership_type,
+        teaching_rural,
+        licensed_beds,
+        staffed_beds
+    FROM comp
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY oshpd_id ORDER BY end_date DESC NULLS LAST, dis_total DESC) = 1
+),
+summed_flows AS (
+    SELECT
+        oshpd_id,
+        COUNT(*) AS filing_periods_2024,
+        SUM(COALESCE(report_days, 0)) AS total_report_days_2024,
+        SUM(er_visits_2024) AS er_visits_2024,
+        SUM(dis_medicare) AS dis_medicare,
+        SUM(dis_medi_cal) AS dis_medi_cal,
+        SUM(dis_commercial) AS dis_commercial,
+        SUM(dis_indigent) AS dis_indigent,
+        SUM(dis_other) AS dis_other,
+        SUM(dis_total) AS dis_total,
+        SUM(netrv_medicare) AS netrv_medicare,
+        SUM(netrv_medi_cal) AS netrv_medi_cal,
+        SUM(netrv_commercial) AS netrv_commercial,
+        SUM(netrv_indigent) AS netrv_indigent,
+        SUM(netrv_other) AS netrv_other,
+        SUM(net_patient_revenue) AS net_patient_revenue,
+        SUM(other_operating_revenue) AS other_operating_revenue,
+        SUM(COALESCE(net_from_operations, 0)) AS net_from_operations,
+        SUM(COALESCE(net_income, 0)) AS net_income
+    FROM comp
+    GROUP BY oshpd_id
+)
+SELECT
+    a.oshpd_id,
+    a.ccn,
+    a.facility_name,
+    a.county_name,
+    a.hospital_type,
+    a.ownership_type,
+    a.teaching_rural,
+    a.licensed_beds,
+    a.staffed_beds,
+    f.filing_periods_2024,
+    f.total_report_days_2024,
+    f.er_visits_2024,
+    f.dis_medicare,
+    f.dis_medi_cal,
+    f.dis_commercial,
+    f.dis_indigent,
+    f.dis_other,
+    f.dis_total,
+    f.netrv_medicare,
+    f.netrv_medi_cal,
+    f.netrv_commercial,
+    f.netrv_indigent,
+    f.netrv_other,
+    f.net_patient_revenue,
+    f.other_operating_revenue,
+    f.net_from_operations,
+    f.net_income,
+    CASE WHEN f.dis_total > 0 THEN ROUND(100.0 * f.dis_medi_cal / f.dis_total, 2) END AS medi_cal_disch_share_pct,
+    CASE WHEN f.dis_total > 0 THEN ROUND(100.0 * f.dis_medicare / f.dis_total, 2) END AS medicare_disch_share_pct,
+    CASE WHEN f.dis_total > 0 THEN ROUND(100.0 * f.dis_commercial / f.dis_total, 2) END AS commercial_disch_share_pct,
+    CASE WHEN (f.net_patient_revenue + f.other_operating_revenue) > 0
+         THEN ROUND(100.0 * f.net_from_operations / (f.net_patient_revenue + f.other_operating_revenue), 2)
+    END AS operating_margin_pct
+FROM latest_attr a
+INNER JOIN summed_flows f ON a.oshpd_id = f.oshpd_id;
+
+-- Fact 8: County Provider Supply & 5-Year Physician Retirement Share (58 counties)
+CREATE OR REPLACE TABLE fact_county_provider_supply AS
+WITH sup AS (
+    SELECT
+        county_name,
+        MAX(CASE WHEN license_type = 'Physician' THEN cty_provider_per_100k END) AS physician_per_100k,
+        MAX(CASE WHEN license_type = 'Nurse Practitioner' THEN cty_provider_per_100k END) AS np_per_100k,
+        MAX(CASE WHEN license_type = 'Physician Assistant' THEN cty_provider_per_100k END) AS pa_per_100k
+    FROM stg_provider_supply
+    GROUP BY county_name
+),
+ret AS (
+    SELECT
+        county_name,
+        ROUND(100.0 * SUM(COALESCE(pct_phys, 0)), 1) AS phys_retiring_5yr_pct
+    FROM (
+        SELECT county_name, years_to_retirement, MAX(pct_phys) AS pct_phys
+        FROM stg_physician_retirement
+        WHERE years_to_retirement IN ('0-2 years', '3-5 years')
+        GROUP BY county_name, years_to_retirement
+    ) t
+    GROUP BY county_name
+)
+SELECT
+    c.county_name,
+    s.physician_per_100k,
+    s.np_per_100k,
+    s.pa_per_100k,
+    ROUND(COALESCE(s.physician_per_100k, 0) + COALESCE(s.np_per_100k, 0) + COALESCE(s.pa_per_100k, 0), 1) AS total_clinicians_per_100k,
+    r.phys_retiring_5yr_pct
+FROM dim_county c
+LEFT JOIN sup s ON c.county_name = s.county_name
+LEFT JOIN ret r ON c.county_name = r.county_name
+ORDER BY c.county_name;

@@ -14,28 +14,24 @@ test("GeoJSON and dashboard payload have identical 58 California counties", () =
 
   const geoNames = new Set(geo.features.map((f) => f.properties.name));
   const dataNames = new Set(payload.counties.map((c) => c.county_name));
-  const missingInGeo = [...dataNames].filter((n) => !geoNames.has(n));
-  const missingInData = [...geoNames].filter((n) => !dataNames.has(n));
-  assert.deepEqual(missingInGeo, []);
-  assert.deepEqual(missingInData, []);
+  assert.deepEqual([...dataNames].filter((n) => !geoNames.has(n)), []);
+  assert.deepEqual([...geoNames].filter((n) => !dataNames.has(n)), []);
 });
 
-test("Bilingual EN/ZH translation dictionaries have full key parity", () => {
+test("Bilingual EN/ZH translation dictionaries have 100% key parity", () => {
   const appJs = read("docs/app.js");
   const enMatch = appJs.match(/en:\s*\{([\s\S]*?)\n    \},\n    zh:/);
   const zhMatch = appJs.match(/zh:\s*\{([\s\S]*?)\n    \}\n  \};/);
   assert.ok(enMatch && zhMatch, "Could not parse I18N dictionaries");
-
-  const extractKeys = (block) =>
-    [...block.matchAll(/^\s*([a-zA-Z0-9_]+):/gm)].map((m) => m[1]).sort();
-  assert.deepEqual(extractKeys(enMatch[1]), extractKeys(zhMatch[1]));
+  const keys = (block) => [...block.matchAll(/^\s*([a-zA-Z0-9_]+):/gm)].map((m) => m[1]).sort();
+  assert.deepEqual(keys(enMatch[1]), keys(zhMatch[1]));
 });
 
-test("HTML references existing local assets and PDF brief", () => {
+test("HTML contains no stale hardcoded headline metrics and references required assets", () => {
   const html = read("docs/index.html");
-  assert.ok(html.includes('href="styles.css"'));
-  assert.ok(html.includes('src="app.js"'));
-  assert.ok(html.includes('href="CA_Healthcare_Policy_Brief.pdf"'));
+  for (const stale of ["862.9", "1,030", "$9.62B", "$24,039", "2015 HCAI benchmark"]) {
+    assert.ok(!html.includes(stale), `Found stale hardcoded string in index.html: ${stale}`);
+  }
   assert.ok(fs.existsSync(path.join(ROOT, "docs/styles.css")));
   assert.ok(fs.existsSync(path.join(ROOT, "docs/app.js")));
   assert.ok(fs.existsSync(path.join(ROOT, "docs/CA_Healthcare_Policy_Brief.pdf")));

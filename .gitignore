@@ -7,7 +7,14 @@ __pycache__/
 # Raw downloads are reproducible via scripts/01_ingest_public_data.py
 data/raw/*.csv
 data/raw/*.json
+data/raw/*.xlsx
+data/processed/stg_raw_*.csv
 !data/raw/manifest.json
+
+# dbt build artifacts
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
 
 # DuckDB warehouse binary (rebuilt deterministically from sql/)
 warehouse/*.duckdb

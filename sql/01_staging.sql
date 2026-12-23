@@ -332,3 +332,86 @@ QUALIFY ROW_NUMBER() OVER (
         CASE WHEN data_value_type = 'Age-adjusted prevalence' THEN 0 ELSE 1 END,
         TRY_CAST(year AS INTEGER) DESC
 ) = 1;
+
+-- -----------------------------------------------------------------------------
+-- 9. CA HCAI 2024 CY Hospital Annual Selected File (Oct 2026 Extract)
+--    Facility-level discharges, payer net revenue (inpatient + outpatient),
+--    operating income, staffed beds, and official CCN (MCAR_PRO#).
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE TABLE stg_hadr_2024 AS
+SELECT
+    TRIM(FAC_NO) AS oshpd_id,
+    CASE
+        WHEN NULLIF(REGEXP_REPLACE(COALESCE(TRIM("MCAR_PRO#"), ''), '[^0-9]', '', 'g'), '') IS NOT NULL
+        THEN LPAD(REGEXP_REPLACE(TRIM("MCAR_PRO#"), '[^0-9]', '', 'g'), 6, '0')
+        ELSE NULL
+    END AS ccn,
+    TRIM(FAC_NAME) AS facility_name,
+    norm_county(COUNTY) AS county_name,
+    TRIM(END_DATE) AS end_date,
+    TRY_CAST(DAY_PER AS INTEGER) AS report_days,
+    TRIM(TYPE_HOSP) AS hospital_type,
+    TRIM(TYPE_CNTRL) AS ownership_type,
+    COALESCE(NULLIF(TRIM(TEACH_RURL), ''), 'Non-Teaching/Urban') AS teaching_rural,
+    COALESCE(TRY_CAST(BED_LIC AS DOUBLE), 0) AS licensed_beds,
+    COALESCE(TRY_CAST(BED_STF AS DOUBLE), 0) AS staffed_beds,
+    COALESCE(TRY_CAST(VIS_ER AS DOUBLE), 0) AS er_visits_2024,
+    COALESCE(TRY_CAST(DIS_MCAR_TR AS DOUBLE), 0) + COALESCE(TRY_CAST(DIS_MCAR_MC AS DOUBLE), 0) AS dis_medicare,
+    COALESCE(TRY_CAST(DIS_MCAL_TR AS DOUBLE), 0) + COALESCE(TRY_CAST(DIS_MCAL_MC AS DOUBLE), 0) AS dis_medi_cal,
+    COALESCE(TRY_CAST(DIS_THRD_TR AS DOUBLE), 0) + COALESCE(TRY_CAST(DIS_THRD_MC AS DOUBLE), 0) AS dis_commercial,
+    COALESCE(TRY_CAST(DIS_CNTY AS DOUBLE), 0) + COALESCE(TRY_CAST(DIS_OTH_IND AS DOUBLE), 0) AS dis_indigent,
+    COALESCE(TRY_CAST(DIS_OTH AS DOUBLE), 0) AS dis_other,
+    COALESCE(TRY_CAST(DIS_TOT AS DOUBLE), 0) AS dis_total,
+    COALESCE(TRY_CAST(NETRV_MCAR_TR AS DOUBLE), 0) + COALESCE(TRY_CAST(NETRV_MCAR_MC AS DOUBLE), 0) AS netrv_medicare,
+    COALESCE(TRY_CAST(NETRV_MCAL_TR AS DOUBLE), 0) + COALESCE(TRY_CAST(NETRV_MCAL_MC AS DOUBLE), 0) AS netrv_medi_cal,
+    COALESCE(TRY_CAST(NETRV_THRD_TR AS DOUBLE), 0) + COALESCE(TRY_CAST(NETRV_THRD_MC AS DOUBLE), 0) AS netrv_commercial,
+    COALESCE(TRY_CAST(NETRV_CNTY AS DOUBLE), 0) + COALESCE(TRY_CAST(NETRV_OTH_IND AS DOUBLE), 0) AS netrv_indigent,
+    COALESCE(TRY_CAST(NETRV_OTH AS DOUBLE), 0) AS netrv_other,
+    COALESCE(TRY_CAST(NET_PT_REV AS DOUBLE), 0) AS net_patient_revenue,
+    COALESCE(TRY_CAST(OTH_OP_REV AS DOUBLE), 0) AS other_operating_revenue,
+    TRY_CAST(NET_FRM_OP AS DOUBLE) AS net_from_operations,
+    TRY_CAST(NET_INCOME AS DOUBLE) AS net_income
+FROM read_csv_auto('data/processed/stg_raw_hadr_2024.csv', all_varchar=true, header=true)
+WHERE TRIM(FAC_NO) IS NOT NULL;
+
+-- -----------------------------------------------------------------------------
+-- 10. CA HCAI Official Facility Crosswalk (ELMS-ASPEN-OSHPD, Oct 2024)
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE TABLE stg_facility_crosswalk AS
+SELECT DISTINCT
+    REGEXP_REPLACE(TRIM(COALESCE(HCAI_ID, '')), '\.0$', '') AS oshpd_id,
+    CASE
+        WHEN NULLIF(REGEXP_REPLACE(COALESCE(TRIM(CCN), ''), '[^0-9]', '', 'g'), '') IS NOT NULL
+        THEN LPAD(REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CCN), '\.0$', ''), '[^0-9]', '', 'g'), 6, '0')
+        ELSE NULL
+    END AS ccn,
+    TRIM(COALESCE(NPI, '')) AS npi,
+    TRIM(COALESCE(FACNAME, '')) AS facility_name,
+    TRIM(COALESCE(FAC_TYPE_DESCRIPTION, '')) AS facility_type_desc
+FROM read_csv_auto('data/processed/stg_raw_crosswalk.csv', all_varchar=true, header=true)
+WHERE NULLIF(TRIM(COALESCE(HCAI_ID, '')), '') IS NOT NULL
+  AND NULLIF(TRIM(COALESCE(CCN, '')), '') IS NOT NULL;
+
+-- -----------------------------------------------------------------------------
+-- 11. CA HCAI Provider Supply & Physician Retirement by County
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE TABLE stg_provider_supply AS
+SELECT
+    norm_county(County) AS county_name,
+    TRIM(LicenseType) AS license_type,
+    TRIM(PQIDescription) AS pqi_description,
+    TRY_CAST(CtyPhyRate AS DOUBLE) AS cty_provider_per_100k,
+    TRY_CAST(StPhyRate AS DOUBLE) AS st_provider_per_100k,
+    TRIM(PhySupplyRateComp) AS supply_comp
+FROM read_csv_auto('data/raw/hcai_provider_supply.csv', all_varchar=true, header=true)
+WHERE norm_county(County) IS NOT NULL;
+
+CREATE OR REPLACE TABLE stg_physician_retirement AS
+SELECT
+    norm_county(County) AS county_name,
+    TRIM(YearsToRetirement) AS years_to_retirement,
+    TRY_CAST(countyPercent_Phys AS DOUBLE) AS pct_phys,
+    TRY_CAST(countyPercent_NP AS DOUBLE) AS pct_np,
+    TRY_CAST(countyPercent_PA AS DOUBLE) AS pct_pa
+FROM read_csv_auto('data/raw/hcai_physician_retirement.csv', all_varchar=true, header=true)
+WHERE norm_county(County) IS NOT NULL;

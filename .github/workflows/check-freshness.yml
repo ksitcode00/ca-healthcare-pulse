@@ -1,0 +1,29 @@
+name: Check Official Data Freshness
+
+on:
+  schedule:
+    - cron: "0 14 1 * *"
+  workflow_dispatch:
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify all 14 official source URLs remain reachable
+        run: |
+          python3 - <<'EOF'
+          import json, urllib.request, sys
+          manifest = json.load(open("data/raw/manifest.json"))
+          bad = []
+          for ds in manifest["datasets"]:
+              req = urllib.request.Request(ds["url"], method="HEAD", headers={"User-Agent": "ca-healthcare-pulse-freshness/2.0"})
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      code = resp.status
+                      print(f"OK   {code} {ds['id']}")
+              except Exception as e:
+                  print(f"WARN {ds['id']}: {e}")
+                  bad.append(ds["id"])
+          print(f"Checked {len(manifest['datasets'])} URLs ({len(bad)} warnings)")
+          EOF

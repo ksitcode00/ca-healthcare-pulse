@@ -158,4 +158,35 @@ SELECT
     CAST(COUNT(DISTINCT county_name) AS VARCHAR) || ' counties',
     '<= 58',
     CASE WHEN COUNT(DISTINCT county_name) <= 58 THEN 'PASS' ELSE 'FAIL' END
-FROM fact_hospital_payer_financial;
+FROM fact_hospital_payer_financial
+
+UNION ALL
+-- Check 16: 2024 HCAI Comparable Hospital Financials coverage
+SELECT
+    'CHK-16', 'Completeness',
+    '2024 HCAI comparable acute hospitals loaded with valid payer revenue',
+    CAST(COUNT(*) FILTER (WHERE dis_total > 0 AND net_patient_revenue > 0) AS VARCHAR) || ' hospitals',
+    '>= 250',
+    CASE WHEN COUNT(*) FILTER (WHERE dis_total > 0 AND net_patient_revenue > 0) >= 250 THEN 'PASS' ELSE 'FAIL' END
+FROM fact_hospital_financial_2024
+
+UNION ALL
+-- Check 17: Hospital-level OSHPD_ID <-> CMS CCN crosswalk match rate on HRRP
+SELECT
+    'CHK-17', 'Referential Integrity',
+    'CMS HRRP hospitals matched to HCAI OSHPD_ID via official crosswalk (>= 95%)',
+    ROUND(100.0 * COUNT(DISTINCT h.ccn) FILTER (WHERE x.oshpd_id IS NOT NULL) / NULLIF(COUNT(DISTINCT h.ccn), 0), 1) || '%',
+    '>= 95.0%',
+    CASE WHEN 100.0 * COUNT(DISTINCT h.ccn) FILTER (WHERE x.oshpd_id IS NOT NULL) / NULLIF(COUNT(DISTINCT h.ccn), 0) >= 95.0 THEN 'PASS' ELSE 'FAIL' END
+FROM fact_cms_hrrp h
+LEFT JOIN dim_hospital_crosswalk x ON h.ccn = x.ccn
+
+UNION ALL
+-- Check 18: 58-county provider supply completeness
+SELECT
+    'CHK-18', 'Completeness',
+    'County provider supply covers all 58 counties with physician density',
+    COUNT(*) || ' / ' || COUNT(*) FILTER (WHERE physician_per_100k IS NOT NULL) || ' non-null',
+    '58 / 58',
+    CASE WHEN COUNT(*) = 58 AND COUNT(*) FILTER (WHERE physician_per_100k IS NOT NULL) = 58 THEN 'PASS' ELSE 'FAIL' END
+FROM fact_county_provider_supply;

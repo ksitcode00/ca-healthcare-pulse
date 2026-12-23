@@ -810,13 +810,152 @@ th.num, td.num {
   flex-wrap: wrap;
 }
 
-/* Responsive */
+/* Guided Story Presets & Side-by-Side Comparison */
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.preset-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-right: 4px;
+}
+
+.story-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.story-card {
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--teal);
+  border-radius: var(--radius-sm);
+  padding: 13px 15px;
+}
+
+.story-card.alt {
+  border-top-color: var(--crimson);
+}
+
+.story-card h4 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  color: var(--navy);
+}
+
+.story-kv {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.story-kv:last-child {
+  border-bottom: 0;
+}
+
+/* Jump to County Row */
+.jump-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.jump-row select {
+  padding: 5px 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.quick-chip {
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.quick-chip:hover {
+  background: var(--surface-soft);
+}
+
+.quick-chip.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+/* Upgraded 5-box Net-ROI outputs */
+.sim-outputs-5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.sim-controls-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+  align-items: end;
+}
+
+.sim-ctrl label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+.sim-ctrl input[type="range"] {
+  width: 100%;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+
+.sim-ctrl select {
+  width: 100%;
+}
+
+/* dbt Lineage Box */
+.dbt-note {
+  background: var(--green-soft);
+  border-left: 3px solid var(--green);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+/* Responsive additions */
 @media (max-width: 980px) {
   .hero { grid-template-columns: 1fr; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .grid-2, .grid-map { grid-template-columns: 1fr; }
   .pipeline { grid-template-columns: 1fr; }
   .sim-outputs { grid-template-columns: 1fr; }
+  .sim-outputs-5 { grid-template-columns: repeat(2, 1fr); }
+  .sim-controls-grid { grid-template-columns: 1fr; }
+  .story-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 560px) {

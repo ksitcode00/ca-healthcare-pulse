@@ -1,35 +1,17 @@
-# Methodology — California Healthcare Pulse
+# Methodology (v2) — California Healthcare Pulse
 
-## 1. Analytical Philosophy & Grain Discipline
-Each source dataset enters the DuckDB warehouse at a distinct native grain. Joining raw tables directly before harmonizing keys or separating aggregate rows silently multiplies denominators. To prevent that:
-
-1. **County name normalization (`norm_county()` macro):** Standardizes casing, collapses repeated spaces, and removes trailing `"County"` suffixes across all 10 sources (e.g., harmonizing 112 casing variants in historical HCAI payer files down to the canonical 56 reporting counties).
-2. **Aggregate isolation:** `STATEWIDE`, `UNKNOWN`, and `OUT OF STATE/HOMELESS` rows are separated from the 58-county tables before aggregation so statewide sums are never double-counted.
-3. **Identifier preservation:** CMS Certification Numbers (`CCN` / `Facility ID`) are zero-padded to 6-character strings (`LPAD(..., 6, '0')`), preserving leading zeros for California facilities (`05xxxx`).
-4. **ICD-9 vs. ICD-10 coding boundary:** CA HCAI PQI switches coding systems between 2015 (ICD-9) and 2016 (ICD-10). Both eras are preserved in `fact_county_pqi` with an explicit `coding_system` flag, and multi-year trend marts begin in 2016 to avoid artificial step changes.
-5. **Privacy suppression governance:** Small-cell and complementary suppressed records (`AnnotationCode` 1/2 in HCAI; `"Too Few to Report"` / `"N/A"` in CMS HRRP) are stored as `NULL` with boolean flags (`is_suppressed = TRUE`), never coerced to zero or imputed.
+## 1. Data Integration, Crosswalk & Governance
+- **14 official public sources (`117,265` records):** CA HCAI (`PQI`, `ED`, `County Expected Payer`, `HADR 2024`, `2010–2015 Payer Revenue`, `ELMS-ASPEN-OSHPD Crosswalk`, `Provider Supply`, `Physician Retirement`), CMS (`FY 2026 HRRP`, `Hospital General Info`, `Medicare MS-DRG`), CDC PLACES, and California 58-county GeoJSON.
+- **Mid-year M&A split-filing rollup:** `dbt test` flagged 6 `oshpd_id` values with two CY 2024 filings (UCI Health's 4 acquisitions from Tenet, UCLA West Valley acquisition, and Kentfield split period). `fact_hospital_financial_2024` sums flow metrics (`dis_*`, `netrv_*`, `net_from_operations`, `er_visits_2024`) and retains latest-period attributes (`facility_name`, `ownership_type`, `staffed_beds`, `ccn`).
+- **Official `OSHPD_ID ↔ CCN` crosswalk:** Prioritizes `HADR_2024` exact acute reporting links, backfilled by the Oct 2024 `ELMS-ASPEN-OSHPD` crosswalk, achieving **100.0% match (`277/277`)** on California CMS HRRP hospitals.
+- **Privacy suppression & coding boundary:** Small-cell suppression in HCAI PQI (`258` rows), county payer (`39` rows), and CMS HRRP (`963` rows) is strictly preserved as `NULL` + boolean flags. ICD-10 trends start in 2016.
 
 ## 2. Statistical Models
+- **Model 1A — 2024 County O/E + Empirical Bayes Shrinkage & Funnel Plot:** HC3 OLS/WLS on `n = 56` unsuppressed counties adjusting for `medi_cal_share_pct`, standardized 4-item `sdoh_chronic_index`, and `physician_per_100k` (`max VIF = 3.63`). Method-of-moments Empirical Bayes shrinkage operates on `log(O/E)` using overdispersion-scaled Poisson sampling variance so tiny rural counties shrink toward `1.0`.
+- **Model 1B — 2016–2024 Longitudinal Panel (`n = 519` county-years):** Random-intercept linear mixed-effects (`MixedLM`) plus county-clustered full-rank Difference-in-Differences (`DiD`) comparing pre-COVID high vs. low Medi-Cal counties across `2016–2019`, `2020–2022`, and `2023–2024`.
+- **Model 2 — Hospital-Level HRRP Equity:** Hospital-clustered OLS and logistic regression (`n = 997` measures / `233` matched acute hospitals) using each hospital's **own 2024 HCAI Medi-Cal discharge share**, ownership group, and condition FE (excluding CMS Star Rating to prevent circularity).
+- **Model 3 — 7-Scope Net-ROI Simulator:** Estimates excess preventable stays above the CA county median (`862.9 / 100k`) for 7 selectable scopes, comparing gross Medicare payment proxy (`$24,038/stay`) against user-set outpatient intervention costs.
 
-### Model 1: County Risk-Adjusted Preventable Hospitalizations (O/E Ratio)
-- **Unit of analysis:** `n = 56` unsuppressed California counties (`Alpine` and `Sierra` excluded due to small-cell suppression) for 2024 ICD-10 **PQI-90** (Overall Composite, already age/sex risk-adjusted by CA HCAI).
-- **Collinearity handling:** Uncollapsed predictors (`diabetes_pct`, `uninsured_pct`, `food_insecurity_pct`, `medi_cal_share_pct`) exhibited `max VIF = 8.71`. We collapse the four CDC PLACES chronic/SDOH measures into a single standardized z-score index (`sdoh_chronic_index`), reducing `max VIF` to **2.83**.
-- **Estimation:** OLS with heteroskedasticity-robust HC3 standard errors (`statsmodels`), verified with population-weighted WLS (`sqrt(adult_population_18plus)`), log-rate OLS, and large-county (`adult_pop >= 50,000`) sensitivity checks.
-- **Output metric:** `O/E Ratio = Observed / Expected`. Counties are grouped as *Elevated Above Expected* (`O/E >= 1.15`), *In Line with Peers* (`0.85 < O/E < 1.15`), or *Outperforming Expectations* (`O/E <= 0.85`).
-
-### Model 2: CMS HRRP Readmissions & Safety-Net Equity
-- **Unit of analysis:** `n = 1,030` non-suppressed hospital-condition records across `250` California acute care hospitals (FY 2026 HRRP, measurement window Jul 2021–Jun 2024).
-- **Avoiding circularity & collinearity:** CMS Hospital Star Ratings incorporate readmission performance directly; therefore, Star Ratings are shown *descriptively only* and excluded from the regression. County diabetes, food insecurity, and Medi-Cal share correlate at `r = 0.92–0.96`; therefore, the primary model uses **county Medi-Cal discharge share (+10 pp)** alongside **ownership group** and **condition fixed effects** to avoid collinear sign reversal.
-- **Estimation:** OLS (outcome: `excess_readmission_ratio`) and logistic regression (outcome: `ERR > 1.0`) with **hospital-clustered robust standard errors** (`ccn` clusters).
-
-### Model 3: Cost-Savings Benchmark Scenarios
-- Computes each county's estimated excess preventable hospitalizations above the statewide county median PQI-90 risk-adjusted rate (`862.9 / 100k` across 28 counties = `37,340` admissions).
-- Multiplies targeted reductions (`5%–50%`) by two transparent unit-cost benchmarks:
-  - **Medicare total payment proxy:** weighted average total inpatient payment per discharge across California MS-DRG records.
-  - **HCAI 2015 all-payer net revenue benchmark:** weighted average net patient revenue per discharge across comparable hospitals (historical reference only, not inflation-adjusted).
-- Explicitly framed as *illustrative planning benchmarks*, not causal ROI forecasts.
-
-## 3. Limitations
-- Ecological, observational design: county and hospital aggregates do not permit individual-level causal inference.
-- Facility-level net revenue-by-payer is only published through 2015 on CHHS Open Data; current payer mix reflects 2025 county inpatient discharges.
-- CMS Medicare MS-DRG utilization covers Original Medicare Part A FFS beneficiaries and excludes Medicare Advantage.
+## 3. Accounting Note & Limitations
+- HCAI `HADR 2024` `NETRV_*` combines inpatient and outpatient net patient revenue per payer (distinct from the 2015 inpatient-only historical table).
+- Observational ecological/facility regressions establish associations, not causal treatment effects.

@@ -184,13 +184,30 @@ ORDER BY c.ca_region, c.year;
 
 -- -----------------------------------------------------------------------------
 -- Mart 5: California Hospital HRRP Readmission & Safety-Net Equity Table
+--         Enriched with hospital-level 2024 Medi-Cal share, operating margin,
+--         staffed beds, and 2025 ED encounters via official OSHPD_ID <-> CCN crosswalk.
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE TABLE mart_hospital_hrrp_equity AS
 WITH latest_payer AS (
     SELECT MAX(year) AS yr FROM mart_county_payer_mix
+),
+latest_ed AS (
+    SELECT MAX(year) AS yr FROM fact_hospital_ed
+),
+hadr_by_ccn AS (
+    SELECT *
+    FROM fact_hospital_financial_2024
+    WHERE ccn IS NOT NULL
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY ccn ORDER BY dis_total DESC) = 1
+),
+ed_latest_by_oshpd AS (
+    SELECT oshpd_id, ed_total_encounters, ed_admit_conversion_pct
+    FROM fact_hospital_ed
+    WHERE year = (SELECT yr FROM latest_ed)
 )
 SELECT
     h.ccn,
+    xw.oshpd_id,
     d.facility_name,
     d.city,
     d.county_name,
@@ -207,6 +224,15 @@ SELECT
     h.expected_readm_rate,
     h.is_penalized_err,
     h.is_suppressed,
+    fin.staffed_beds,
+    fin.dis_total AS hosp_discharges_2024,
+    fin.medi_cal_disch_share_pct AS hosp_medi_cal_share_2024,
+    fin.commercial_disch_share_pct AS hosp_commercial_share_2024,
+    fin.operating_margin_pct AS hosp_op_margin_2024,
+    fin.net_from_operations AS hosp_net_ops_2024,
+    fin.net_patient_revenue AS hosp_net_pt_rev_2024,
+    ed.ed_total_encounters AS hosp_ed_visits_2025,
+    ed.ed_admit_conversion_pct AS hosp_ed_admit_conv_2025,
     pm.medi_cal_share_pct AS county_medi_cal_share_pct,
     pm.commercial_share_pct AS county_commercial_share_pct,
     s.uninsured_pct AS county_uninsured_pct,
@@ -216,12 +242,84 @@ SELECT
     s.disability_pct AS county_disability_pct
 FROM fact_cms_hrrp h
 JOIN dim_hospital_cms d ON h.ccn = d.ccn
+LEFT JOIN dim_hospital_crosswalk xw ON h.ccn = xw.ccn
+LEFT JOIN hadr_by_ccn fin ON h.ccn = fin.ccn
+LEFT JOIN ed_latest_by_oshpd ed ON xw.oshpd_id = ed.oshpd_id
 LEFT JOIN dim_county c ON d.county_name = c.county_name
 LEFT JOIN mart_county_payer_mix pm
   ON d.county_name = pm.county_name
  AND pm.year = (SELECT yr FROM latest_payer)
 LEFT JOIN fact_county_sdoh s ON d.county_name = s.county_name
 ORDER BY h.excess_readmission_ratio DESC NULLS LAST, d.facility_name;
+
+-- -----------------------------------------------------------------------------
+-- Mart 5B: 2024 Comparable Hospital Payer Financial Gap (Inpatient + Outpatient Net Rev)
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE TABLE mart_payer_financial_gap_2024 AS
+WITH valid AS (
+    SELECT * FROM fact_hospital_financial_2024
+    WHERE dis_total > 0 AND net_patient_revenue > 0
+),
+unpivoted AS (
+    SELECT 'Commercial / Private' AS payer_group, COUNT(*) AS hospital_count, SUM(dis_commercial) AS total_discharges, SUM(netrv_commercial) AS total_net_revenue FROM valid
+    UNION ALL
+    SELECT 'Medi-Cal', COUNT(*), SUM(dis_medi_cal), SUM(netrv_medi_cal) FROM valid
+    UNION ALL
+    SELECT 'Medicare', COUNT(*), SUM(dis_medicare), SUM(netrv_medicare) FROM valid
+    UNION ALL
+    SELECT 'Indigent Programs', COUNT(*), SUM(dis_indigent), SUM(netrv_indigent) FROM valid
+    UNION ALL
+    SELECT 'Other Payers', COUNT(*), SUM(dis_other), SUM(netrv_other) FROM valid
+),
+tot AS (
+    SELECT SUM(total_discharges) AS sum_dis, SUM(total_net_revenue) AS sum_rev FROM unpivoted
+)
+SELECT
+    2024 AS year,
+    u.payer_group,
+    u.hospital_count,
+    u.total_discharges,
+    u.total_net_revenue,
+    ROUND(100.0 * u.total_discharges / NULLIF(t.sum_dis, 0), 2) AS discharge_share_pct,
+    ROUND(100.0 * u.total_net_revenue / NULLIF(t.sum_rev, 0), 2) AS revenue_share_pct,
+    ROUND(100.0 * u.total_net_revenue / NULLIF(t.sum_rev, 0) - 100.0 * u.total_discharges / NULLIF(t.sum_dis, 0), 2) AS share_gap_pp,
+    ROUND(u.total_net_revenue / NULLIF(u.total_discharges, 0), 0) AS net_rev_per_discharge_all_care
+FROM unpivoted u
+CROSS JOIN tot t
+LEFT JOIN dim_payer p ON u.payer_group = p.payer_group
+ORDER BY COALESCE(p.sort_order, 99);
+
+-- -----------------------------------------------------------------------------
+-- Mart 5C: Longitudinal County PQI-90 Panel (2016-2024 ICD-10 + yearly Medi-Cal share)
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE TABLE mart_pqi_panel_2016_2024 AS
+SELECT
+    p.year,
+    p.county_name,
+    c.ca_region,
+    p.hospitalization_count,
+    p.adult_population,
+    p.observed_rate_per_100k,
+    p.risk_adj_rate_per_100k,
+    p.is_suppressed,
+    pm.medi_cal_share_pct,
+    pm.medicare_share_pct,
+    pm.commercial_share_pct,
+    pm.total_reported_discharges,
+    ps.physician_per_100k,
+    ps.np_per_100k,
+    ps.pa_per_100k,
+    CASE
+        WHEN p.year BETWEEN 2016 AND 2019 THEN 'Pre-COVID (2016-2019)'
+        WHEN p.year BETWEEN 2020 AND 2022 THEN 'Continuous Enrollment (2020-2022)'
+        ELSE 'Unwinding (2023-2024)'
+    END AS policy_period
+FROM fact_county_pqi p
+JOIN dim_county c ON p.county_name = c.county_name
+LEFT JOIN mart_county_payer_mix pm ON p.county_name = pm.county_name AND p.year = pm.year
+LEFT JOIN fact_county_provider_supply ps ON p.county_name = ps.county_name
+WHERE p.coding_system = 'ICD-10' AND p.pqi_code = 90 AND p.year >= 2016
+ORDER BY p.county_name, p.year;
 
 -- -----------------------------------------------------------------------------
 -- Mart 6: Medicare MS-DRG Cost & Charge Markup Summary (California)
@@ -353,7 +451,14 @@ SELECT
     s.housing_insecurity_pct,
     s.transport_barrier_pct,
     s.snap_receipt_pct,
-    s.fair_poor_health_pct
+    s.fair_poor_health_pct,
+    ps.physician_per_100k,
+    ps.np_per_100k,
+    ps.pa_per_100k,
+    ps.total_clinicians_per_100k,
+    ps.phys_retiring_5yr_pct,
+    fin_c.avg_hosp_operating_margin_pct_2024,
+    fin_c.comparable_hosp_count_2024
 FROM dim_county c
 LEFT JOIN pqi_latest p ON c.county_name = p.county_name
 LEFT JOIN pqi_2019 p19 ON c.county_name = p19.county_name
@@ -364,4 +469,14 @@ LEFT JOIN ed_latest ed ON c.county_name = ed.county_name
 LEFT JOIN cms_hosp_county ch ON c.county_name = ch.county_name
 LEFT JOIN hrrp_county hr ON c.county_name = hr.county_name
 LEFT JOIN fact_county_sdoh s ON c.county_name = s.county_name
+LEFT JOIN fact_county_provider_supply ps ON c.county_name = ps.county_name
+LEFT JOIN (
+    SELECT
+        county_name,
+        COUNT(*) AS comparable_hosp_count_2024,
+        ROUND(AVG(operating_margin_pct), 2) AS avg_hosp_operating_margin_pct_2024
+    FROM fact_hospital_financial_2024
+    WHERE dis_total > 0 AND operating_margin_pct BETWEEN -100 AND 100
+    GROUP BY county_name
+) fin_c ON c.county_name = fin_c.county_name
 ORDER BY c.county_name;

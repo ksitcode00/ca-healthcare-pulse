@@ -1,0 +1,66 @@
+version: 2
+
+sources:
+  - name: raw_warehouse
+    schema: main
+    tables:
+      - name: dim_county
+      - name: dim_hospital_cms
+      - name: dim_hospital_crosswalk
+      - name: fact_county_pqi
+      - name: fact_county_provider_supply
+      - name: fact_county_sdoh
+      - name: fact_hospital_financial_2024
+      - name: fact_cms_hrrp
+      - name: mart_county_payer_mix
+      - name: fact_hospital_ed
+
+models:
+  - name: stg_county_pqi_icd10
+    description: "County-level ICD-10 preventable hospitalizations (PQI-90, 2016-2024) preserving small-cell suppression flags."
+    columns:
+      - name: county_name
+        tests: [not_null]
+      - name: year
+        tests: [not_null]
+      - name: is_suppressed
+        tests: [not_null]
+
+  - name: stg_hospital_financial_2024
+    description: "2024 CA HCAI comparable acute care hospital discharges, payer net revenue, and operating margin."
+    columns:
+      - name: oshpd_id
+        tests: [not_null, unique]
+      - name: county_name
+        tests: [not_null]
+
+  - name: stg_hrrp_california
+    description: "FY 2026 CMS Hospital Readmissions Reduction Program records for California hospitals."
+    columns:
+      - name: ccn
+        tests: [not_null]
+      - name: measure_code
+        tests: [not_null]
+
+  - name: fct_hospital_equity_2024
+    description: "Hospital-condition HRRP readmission scores joined to hospital-level 2024 HCAI Medi-Cal share and operating margin."
+    columns:
+      - name: ccn
+        tests: [not_null]
+      - name: measure_code
+        tests: [not_null]
+      - name: ownership_group
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["Non-Profit", "For-Profit", "Government / Public", "Other"]
+
+  - name: fct_county_scorecard_2024
+    description: "Canonical 58-county executive scorecard combining PQI-90, Medi-Cal share, physician supply, and SDOH."
+    columns:
+      - name: county_name
+        tests: [not_null, unique]
+      - name: ca_region
+        tests: [not_null]
+      - name: physician_per_100k
+        tests: [not_null]
