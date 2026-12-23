@@ -67,75 +67,75 @@
       {
         "county_name": "Modoc",
         "adult_population_18plus": 6906,
-        "pqi_oe_ratio": 1.0264006196515731,
-        "eb_oe_ratio": 1.0099827828895516,
-        "eb_shrinkage_pct": 61.880299922348684
+        "pqi_oe_ratio": 1.0264006196515738,
+        "eb_oe_ratio": 1.0099827828895518,
+        "eb_shrinkage_pct": 61.88029992234869
       },
       {
         "county_name": "Mono",
         "adult_population_18plus": 10809,
-        "pqi_oe_ratio": 0.3760324617373301,
-        "eb_oe_ratio": 0.6177237512354801,
-        "eb_shrinkage_pct": 50.74901623412313
+        "pqi_oe_ratio": 0.3760324617373304,
+        "eb_oe_ratio": 0.6177237512354805,
+        "eb_shrinkage_pct": 50.749016234123154
       },
       {
         "county_name": "Mariposa",
         "adult_population_18plus": 13883,
-        "pqi_oe_ratio": 0.7914531501942105,
-        "eb_oe_ratio": 0.8803760631236645,
-        "eb_shrinkage_pct": 45.526074662118766
+        "pqi_oe_ratio": 0.791453150194211,
+        "eb_oe_ratio": 0.8803760631236648,
+        "eb_shrinkage_pct": 45.52607466211879
       },
       {
         "county_name": "Trinity",
         "adult_population_18plus": 12928,
-        "pqi_oe_ratio": 0.4074925635180676,
-        "eb_oe_ratio": 0.6119076493705506,
-        "eb_shrinkage_pct": 45.28728153149506
+        "pqi_oe_ratio": 0.4074925635180679,
+        "eb_oe_ratio": 0.611907649370551,
+        "eb_shrinkage_pct": 45.28728153149508
       }
     ],
     "biggest_elevated_oe": [
       {
         "county_name": "Butte",
         "pqi_overall_risk_adj_rate": 1311.2,
-        "expected_pqi_rate": 866.0717430736937,
-        "pqi_oe_ratio": 1.5139623368227482,
-        "eb_oe_ratio": 1.4756018921697436,
+        "expected_pqi_rate": 866.0717430736929,
+        "pqi_oe_ratio": 1.5139623368227495,
+        "eb_oe_ratio": 1.4756018921697445,
         "physician_per_100k": 194.6,
         "medi_cal_share_pct": 31.41
       },
       {
         "county_name": "Yuba",
         "pqi_overall_risk_adj_rate": 1437.8,
-        "expected_pqi_rate": 925.9363592313401,
-        "pqi_oe_ratio": 1.552806503023145,
-        "eb_oe_ratio": 1.460070066893126,
+        "expected_pqi_rate": 925.9363592313392,
+        "pqi_oe_ratio": 1.5528065030231466,
+        "eb_oe_ratio": 1.460070066893127,
         "physician_per_100k": 90.7,
         "medi_cal_share_pct": 34.85
       },
       {
         "county_name": "Sacramento",
         "pqi_overall_risk_adj_rate": 1217.8,
-        "expected_pqi_rate": 860.2720269293685,
-        "pqi_oe_ratio": 1.4155987430473382,
-        "eb_oe_ratio": 1.4112497564748372,
+        "expected_pqi_rate": 860.2720269293677,
+        "pqi_oe_ratio": 1.4155987430473396,
+        "eb_oe_ratio": 1.4112497564748385,
         "physician_per_100k": 418.1,
         "medi_cal_share_pct": 30.1
       },
       {
         "county_name": "Shasta",
         "pqi_overall_risk_adj_rate": 1160.3,
-        "expected_pqi_rate": 820.5577075479207,
-        "pqi_oe_ratio": 1.4140382685178035,
-        "eb_oe_ratio": 1.3777444814901936,
+        "expected_pqi_rate": 820.55770754792,
+        "pqi_oe_ratio": 1.4140382685178046,
+        "eb_oe_ratio": 1.3777444814901945,
         "physician_per_100k": 403.7,
         "medi_cal_share_pct": 26.19
       },
       {
         "county_name": "Sutter",
         "pqi_overall_risk_adj_rate": 1270.4,
-        "expected_pqi_rate": 932.6090529163279,
-        "pqi_oe_ratio": 1.3621999443683057,
-        "eb_oe_ratio": 1.3123355691936485,
+        "expected_pqi_rate": 932.609052916327,
+        "pqi_oe_ratio": 1.362199944368307,
+        "eb_oe_ratio": 1.3123355691936494,
         "physician_per_100k": 229.9,
         "medi_cal_share_pct": 34.01
       }
@@ -144,45 +144,45 @@
       {
         "county_name": "Trinity",
         "pqi_overall_risk_adj_rate": 358.9,
-        "expected_pqi_rate": 880.7522691983725,
-        "pqi_oe_ratio": 0.4074925635180676,
-        "eb_oe_ratio": 0.6119076493705506,
+        "expected_pqi_rate": 880.7522691983719,
+        "pqi_oe_ratio": 0.4074925635180679,
+        "eb_oe_ratio": 0.611907649370551,
         "physician_per_100k": 71.3,
         "medi_cal_share_pct": 28.22
       },
       {
         "county_name": "Mono",
         "pqi_overall_risk_adj_rate": 318.2,
-        "expected_pqi_rate": 846.2035392632463,
-        "pqi_oe_ratio": 0.3760324617373301,
-        "eb_oe_ratio": 0.6177237512354801,
+        "expected_pqi_rate": 846.2035392632456,
+        "pqi_oe_ratio": 0.3760324617373304,
+        "eb_oe_ratio": 0.6177237512354805,
         "physician_per_100k": 308.4,
         "medi_cal_share_pct": 36.12
       },
       {
         "county_name": "Imperial",
         "pqi_overall_risk_adj_rate": 686.6,
-        "expected_pqi_rate": 1095.3758584847358,
-        "pqi_oe_ratio": 0.626816808752562,
-        "eb_oe_ratio": 0.6454342604099282,
+        "expected_pqi_rate": 1095.3758584847349,
+        "pqi_oe_ratio": 0.6268168087525625,
+        "eb_oe_ratio": 0.6454342604099288,
         "physician_per_100k": 81.2,
         "medi_cal_share_pct": 35.76
       },
       {
         "county_name": "Santa Barbara",
         "pqi_overall_risk_adj_rate": 596.5,
-        "expected_pqi_rate": 901.247902934324,
-        "pqi_oe_ratio": 0.6618600698630067,
-        "eb_oe_ratio": 0.669987944120512,
+        "expected_pqi_rate": 901.2479029343232,
+        "pqi_oe_ratio": 0.6618600698630074,
+        "eb_oe_ratio": 0.6699879441205125,
         "physician_per_100k": 303.4,
         "medi_cal_share_pct": 33.64
       },
       {
         "county_name": "Plumas",
         "pqi_overall_risk_adj_rate": 442.5,
-        "expected_pqi_rate": 817.0606499932139,
-        "pqi_oe_ratio": 0.5415754632213351,
-        "eb_oe_ratio": 0.7008901518785622,
+        "expected_pqi_rate": 817.0606499932131,
+        "pqi_oe_ratio": 0.5415754632213357,
+        "eb_oe_ratio": 0.7008901518785627,
         "physician_per_100k": 515.2,
         "medi_cal_share_pct": 30.27
       }
