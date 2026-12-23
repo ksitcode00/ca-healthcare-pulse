@@ -6,7 +6,7 @@
 
 [← Back to my analytics portfolio](https://github.com/ksitcode00/portfolio-project)
 
-**[Open Live Bilingual Dashboard](https://ksitcode00.github.io/ca-healthcare-pulse/)** · **[Live dbt Lineage & Docs](https://ksitcode00.github.io/ca-healthcare-pulse/dbt-docs/)** · **[Download 2-Page Policy Brief (PDF)](docs/CA_Healthcare_Policy_Brief.pdf)** · **[Methodology](docs_meta/methodology.md)** · **[Data Dictionary](docs_meta/data_dictionary.md)** · **[Tableau Bundle](exports/tableau/README.md)**
+**[Open Live Bilingual Dashboard](https://ksitcode00.github.io/ca-healthcare-pulse/)** · **[Tableau Public](https://public.tableau.com/app/profile/ka.wai.sit/viz/CaliforniaHealthcarePulse/CaliforniaHealthcarePulse)** · **[Live dbt Lineage & Docs](https://ksitcode00.github.io/ca-healthcare-pulse/dbt-docs/)** · **[Download 2-Page Policy Brief (PDF)](docs/CA_Healthcare_Policy_Brief.pdf)** · **[Methodology](docs_meta/methodology.md)** · **[Data Dictionary](docs_meta/data_dictionary.md)** · **[Tableau Bundle](exports/tableau/README.md)**
 
 ![California Healthcare Pulse live interactive bilingual dashboard](figures/dashboard_preview.png)
 
@@ -15,7 +15,7 @@
 ## The 30-Second Story
 
 - **The Problem:** Healthcare systems and public-health agencies often rank counties or hospitals using raw hospitalization or readmission rates. That approach conflates **community vulnerability** (older residents, poverty, chronic disease, Medi-Cal share) with **actual care-delivery performance**.
-- **What I Built (v2):** A reproducible **DuckDB SQL + `dbt-duckdb` star-schema warehouse** integrating **14 official, de-identified California and federal datasets (`117,265` records)** from **CA HCAI**, **CMS**, and **CDC PLACES** — linking **2024 hospital financials directly to FY 2026 CMS HRRP via California's official crosswalk (`100.0%` match rate)**. Validated by **18/18 SQL QA checks** and **16/16 `dbt` data tests** (which caught 6 mid-year 2024 M&A split-period hospital filings!). Delivered with an **Empirical Bayes funnel plot**, **2016–2024 longitudinal Mixed-Effects / DiD models**, a **Net-ROI policy simulator**, an **interactive business SQL query explorer**, **11 Tableau-ready CSV extracts**, a **2-page LaTeX Policy Brief PDF**, and a **100% bilingual (`EN | 中文`) web dashboard**.
+- **What I Built (v2):** A reproducible **DuckDB SQL + `dbt-duckdb` star-schema warehouse** integrating **14 official, de-identified California and federal datasets (`117,265` records)** from **CA HCAI**, **CMS**, and **CDC PLACES** — linking **2024 hospital financials directly to FY 2026 CMS HRRP via California's official crosswalk (`100.0%` match rate)**. Validated by **18/18 SQL QA checks** and **16/16 `dbt` data tests** (which caught 6 mid-year 2024 M&A split-period hospital filings!). Delivered with an **Empirical Bayes funnel plot**, **2016–2024 longitudinal Mixed-Effects / DiD models**, a **Net-ROI policy simulator**, an **interactive business SQL query explorer**, a **live [Tableau Public dashboard](https://public.tableau.com/app/profile/ka.wai.sit/viz/CaliforniaHealthcarePulse/CaliforniaHealthcarePulse)** (+ 11 CSV extracts), a **2-page LaTeX Policy Brief PDF**, and a **100% bilingual (`EN | 中文`) web dashboard**.
 - **Four Headline Findings:**
   1. **Raw rankings mislead (and small counties add noise):** Age/sex adjustment drops older Butte County (`1,580 → 1,311`/100k) while raising younger, high-Medi-Cal San Bernardino (`1,128 → 1,230`). Applying **Empirical Bayes shrinkage** across 56 unsuppressed counties (adjusting for Medi-Cal share, SDOH index, and physician density; `max VIF = 3.63`) isolates **14 counties truly elevated (`EB O/E ≥ 1.15`)** and **17 outperforming (`EB O/E ≤ 0.85`)**.
   2. **2024 financial squeeze hits high-Medi-Cal hospitals:** Across **362 comparable CA acute hospitals (HCAI 2024)**, **public payers drove `75.0%` of discharges but only `59.2%` of total net patient revenue** (commercial averaged **`2.04×`** Medi-Cal per discharge in combined inpatient + outpatient reporting). Median operating margin drops from **`+2.5%` (Q1 lowest Medi-Cal; 41% negative)** to **`−0.1%` (Q4 highest; 50% operating at a loss)**.
@@ -65,7 +65,7 @@ flowchart LR
         D1["Models: EB Funnel, MixedLM/DiD & Hospital HRRP"]
         D2["Bilingual Dashboard + Net-ROI Simulator (GitHub Pages)"]
         D3["2-Page LaTeX Policy Brief PDF"]
-        D4["Tableau Master Workbook (.xlsx) & 11 CSVs"]
+        D4["Live Tableau Public Dashboard + .xlsx / 11 CSVs"]
     end
 
     A1 & A2 & A3 & A4 --> B1 --> B2 --> B3 --> B4

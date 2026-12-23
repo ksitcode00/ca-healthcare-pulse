@@ -2,7 +2,7 @@
 
 <p align="right"><strong>中文</strong> · <a href="./README.md">English</a></p>
 
-**[打开在线中英双语看板](https://ksitcode00.github.io/ca-healthcare-pulse/)** · **[在线 dbt 血缘与文档](https://ksitcode00.github.io/ca-healthcare-pulse/dbt-docs/)** · **[下载 2 页政策简报 (PDF)](docs/CA_Healthcare_Policy_Brief.pdf)** · **[分析方法说明](docs_meta/methodology.md)**
+**[打开在线中英双语看板](https://ksitcode00.github.io/ca-healthcare-pulse/)** · **[Tableau Public 看板](https://public.tableau.com/app/profile/ka.wai.sit/viz/CaliforniaHealthcarePulse/CaliforniaHealthcarePulse)** · **[在线 dbt 血缘与文档](https://ksitcode00.github.io/ca-healthcare-pulse/dbt-docs/)** · **[下载 2 页政策简报 (PDF)](docs/CA_Healthcare_Policy_Brief.pdf)** · **[分析方法说明](docs_meta/methodology.md)**
 
 ![California Healthcare Pulse v2 dashboard](figures/dashboard_preview.png)
 
@@ -25,7 +25,7 @@ flowchart LR
     D1 --> M["生物统计建模 (EB 漏斗图 / MixedLM / DiD / HRRP)"]
     M --> W["中英双语交互看板 + 净 ROI 模拟器"]
     M --> P["2 页 LaTeX 政策简报 PDF"]
-    D1 --> T["Tableau 汇总工作簿 (.xlsx) 与 11 份 CSV"]
+    D1 --> T["在线 Tableau Public 看板 (.xlsx & 11 份 CSV)"]
 ```
 
 ## 一键复现与测试

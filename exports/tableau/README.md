@@ -1,5 +1,7 @@
 # Tableau Public Bundle — California Healthcare Pulse
 
+**[Open the live Tableau Public Dashboard →](https://public.tableau.com/app/profile/ka.wai.sit/viz/CaliforniaHealthcarePulse/CaliforniaHealthcarePulse)**
+
 All files are generated directly from the validated DuckDB star-schema warehouse (`18/18` SQL QA checks + `16/16` `dbt-duckdb` tests passing).
 
 ## Fastest Way: Single-File Upload (`ca_healthcare_pulse_tableau_master.xlsx`)
@@ -13,6 +15,6 @@ Upload **`ca_healthcare_pulse_tableau_master.xlsx`** directly to **Tableau Publi
 ### Recommended 2-Sheet Workbook Layout
 - **Sheet 1 (`CA County EB O/E Map`):** Double-click `County` (make sure `Country` / `State` geographic roles are set) → Color by `EB_OE_Ratio` (diverging Teal–Gray–Crimson centered at `1.0`) → Tooltip: `PQI90_RiskAdj_Rate`, `MediCal_Share_Pct`, `Physician_Per_100k`.
 - **Sheet 2 (`Hospital Margin vs. Readmissions`):** Scatter plot of `Hosp_MediCal_2024_Pct` (X) vs. `Excess_Readmission_Ratio` (Y), colored by `Ownership_Group`, sized by `Staffed_Beds`, filtered by `Condition`.
-- Add both to a Dashboard (`1200×760`), publish to Tableau Public as **California Healthcare Pulse**, and paste the share link into `README.md`.
+- Add both to a Dashboard (`Automatic`), published publicly to Tableau Public as **[California Healthcare Pulse](https://public.tableau.com/app/profile/ka.wai.sit/viz/CaliforniaHealthcarePulse/CaliforniaHealthcarePulse)**.
 
 *(Individual raw-table CSV extracts are also retained in this directory for granular analysis.)*
