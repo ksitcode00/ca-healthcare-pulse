@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>California Healthcare Pulse — Utilization, Quality &amp; Equity Analytics</title>
+  <meta name="description" content="Interactive California healthcare and government policy analytics warehouse built with CA HCAI, CMS, and CDC PLACES public data using DuckDB SQL and risk-adjusted modeling." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CA</div>
+        <div>
+          <div class="brand-title" data-i18n="brand_title">California Healthcare Pulse</div>
+          <div class="brand-sub" data-i18n="brand_sub">Official HCAI, CMS &amp; CDC Public Data</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="glossaryToggleBtn" type="button" data-i18n="btn_glossary">Plain-Language Guide</button>
+        <a class="btn" href="CA_Healthcare_Policy_Brief.pdf" target="_blank" rel="noopener" data-i18n="btn_pdf">2-Page Policy Brief (PDF)</a>
+        <a class="btn btn-primary" href="https://github.com/ksitcode00/ca-healthcare-pulse" target="_blank" rel="noopener" data-i18n="btn_github">GitHub &amp; SQL</a>
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" data-lang="en" class="active">EN</button>
+          <button type="button" data-lang="zh">中文</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <h1 data-i18n="hero_title">Where should California invest to reduce preventable hospitalizations and readmission penalties?</h1>
+        <p class="hero-lead" data-i18n="hero_lead">
+          Raw hospital rankings often punish safety-net communities serving sicker, lower-income residents. This public-data analytics warehouse combines 10 official California and federal datasets in DuckDB SQL to separate community burden from care-delivery gaps.
+        </p>
+      </div>
+      <aside class="hero-meta-box" aria-label="Dataset scope summary">
+        <div class="hero-meta-row"><span data-i18n="meta_records_lbl">Official records</span><strong class="tabular" id="metaRecords">—</strong></div>
+        <div class="hero-meta-row"><span data-i18n="meta_counties_lbl">California counties</span><strong class="tabular">58</strong></div>
+        <div class="hero-meta-row"><span data-i18n="meta_hospitals_lbl">HRRP hospitals modeled</span><strong class="tabular" id="metaHospitals">—</strong></div>
+        <div class="hero-meta-row"><span data-i18n="meta_qa_lbl">Automated SQL QA checks</span><strong class="tabular" id="metaQA">—</strong></div>
+      </aside>
+    </section>
+
+    <!-- Collapsible Plain-Language Glossary -->
+    <section class="panel glossary-drawer" id="glossaryDrawer" aria-label="Plain-language metric glossary">
+      <div class="panel-head" style="margin-bottom:4px;">
+        <div>
+          <h2 class="panel-title" data-i18n="glossary_title">Plain-Language Metric Guide</h2>
+          <p class="panel-desc" data-i18n="glossary_desc">Quick definitions for healthcare and government terms used across this dashboard.</p>
+        </div>
+      </div>
+      <div class="glossary-grid" id="glossaryGrid"></div>
+    </section>
+
+    <!-- Top KPI Strip -->
+    <section class="kpi-grid" aria-label="Key statewide findings">
+      <div class="kpi-card">
+        <div class="kpi-value tabular" id="kpiPqi">—</div>
+        <div class="kpi-label" data-i18n="kpi1_lbl">Statewide Preventable Rate (2024)</div>
+        <div class="kpi-sub" data-i18n="kpi1_sub">Risk-adjusted PQI-90 hospitalizations per 100k adults</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value tabular accent-crimson" id="kpiPenalty">—</div>
+        <div class="kpi-label" data-i18n="kpi2_lbl">CA Hospitals w/ ≥1 Penalty</div>
+        <div class="kpi-sub" data-i18n="kpi2_sub">Excess readmissions above federal peer benchmark (FY 2026)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value tabular accent-amber" id="kpiRatio">—</div>
+        <div class="kpi-label" data-i18n="kpi3_lbl">Commercial vs. Medi-Cal Pay</div>
+        <div class="kpi-sub" data-i18n="kpi3_sub">Avg. net revenue per inpatient stay (2015 HCAI benchmark)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value tabular accent-teal" id="kpiSavings">—</div>
+        <div class="kpi-label" data-i18n="kpi4_lbl">15% Reduction Benchmark</div>
+        <div class="kpi-sub" data-i18n="kpi4_sub">Illustrative Medicare payment proxy for avoided stays</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-bar" role="tablist" aria-label="Dashboard sections">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="overview" data-i18n="tab_overview">Overview &amp; California Map</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="preventable" data-i18n="tab_preventable">Preventable Care &amp; Simulator</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="hospitals" data-i18n="tab_hospitals">Hospitals &amp; Payer Mix</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="ed" data-i18n="tab_ed">ED Recovery &amp; Medicare Costs</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="sql" data-i18n="tab_sql">SQL Warehouse &amp; Data Quality</button>
+    </nav>
+
+    <!-- TAB 1: Overview & Interactive Map -->
+    <section class="tab-panel active" id="panel-overview" role="tabpanel">
+      <div class="callout" data-i18n-html="overview_callout">
+        <strong>Why raw rankings mislead:</strong> A county with older residents (like Butte: <strong>1,580</strong> raw vs. <strong>1,311</strong> age/sex-adjusted) looks far worse before adjustment, while a younger high-Medi-Cal county (like San Bernardino: <strong>1,128</strong> raw vs. <strong>1,230</strong> adjusted) looks deceptively milder. Click any county below to inspect both raw outcomes and peer-adjusted expectations.
+      </div>
+
+      <div class="grid-map">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" data-i18n="map_title">California 58-County Explorer</h2>
+              <p class="panel-desc" data-i18n="map_desc">Switch metrics or click a county to compare preventable care, payer mix, and chronic burden.</p>
+            </div>
+            <div class="pill-group" id="mapMetricPills">
+              <button class="pill active" data-metric="pqi_oe_ratio" data-i18n="metric_oe">O/E Ratio</button>
+              <button class="pill" data-metric="pqi_overall_risk_adj_rate" data-i18n="metric_pqi">PQI-90 Rate</button>
+              <button class="pill" data-metric="medi_cal_share_pct" data-i18n="metric_medical">Medi-Cal %</button>
+              <button class="pill" data-metric="uninsured_pct" data-i18n="metric_uninsured">Uninsured %</button>
+              <button class="pill" data-metric="diabetes_pct" data-i18n="metric_diabetes">Diabetes %</button>
+            </div>
+          </div>
+          <div class="map-stage">
+            <svg id="caMapSvg" class="ca-svg" viewBox="0 0 600 680" role="img" aria-label="Interactive California 58-county choropleth map"></svg>
+          </div>
+          <div class="map-legend" id="mapLegend"></div>
+        </div>
+
+        <div class="panel" id="countyDetailCard">
+          <div class="detail-header">
+            <div>
+              <h2 class="detail-county" id="detName">San Bernardino</h2>
+              <div class="detail-region" id="detRegion">Southern California</div>
+            </div>
+            <span class="badge badge-crimson" id="detBadge">—</span>
+          </div>
+          <div class="stat-pair-grid">
+            <div class="stat-mini">
+              <div class="stat-mini-val" id="detPqi">—</div>
+              <div class="stat-mini-lbl" data-i18n="det_pqi_lbl">Risk-Adj. PQI-90 (/100k)</div>
+            </div>
+            <div class="stat-mini">
+              <div class="stat-mini-val" id="detOE">—</div>
+              <div class="stat-mini-lbl" data-i18n="det_oe_lbl">Observed / Expected (O/E)</div>
+            </div>
+            <div class="stat-mini">
+              <div class="stat-mini-val" id="detMediCal">—</div>
+              <div class="stat-mini-lbl" data-i18n="det_mc_lbl">Medi-Cal Discharge Share</div>
+            </div>
+            <div class="stat-mini">
+              <div class="stat-mini-val" id="detPenalty">—</div>
+              <div class="stat-mini-lbl" data-i18n="det_pen_lbl">HRRP Measures Penalized</div>
+            </div>
+            <div class="stat-mini">
+              <div class="stat-mini-val" id="detEdRate">—</div>
+              <div class="stat-mini-lbl" data-i18n="det_ed_lbl">ED Visits per 1k Residents</div>
+            </div>
+            <div class="stat-mini">
+              <div class="stat-mini-val" id="detDiabetes">—</div>
+              <div class="stat-mini-lbl" data-i18n="det_diab_lbl">Adult Diabetes / Uninsured</div>
+            </div>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted); margin-bottom:4px;" id="detSummaryLine"></div>
+          <div class="spark-wrap">
+            <canvas id="countySparkChart"></canvas>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:6px;" data-i18n="det_note">
+            ICD-10 trend (2016–2024). Small suppressed counties (Alpine, Sierra) are shown in gray and never replaced with zero.
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick spotlight comparison table -->
+      <div class="panel mt-18">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" data-i18n="spotlight_title">Counties Far Above vs. Far Below Peer Expectations (2024 PQI-90)</h2>
+            <p class="panel-desc" data-i18n="spotlight_desc">Adjusted for Medi-Cal share and SDOH/chronic burden index (OLS-HC3, n=56 unsuppressed counties). Click any row to highlight it on the map.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div style="font-weight:700; color:var(--crimson); font-size:13px; margin-bottom:8px;" data-i18n="tbl_elevated">Highest Above Expected (O/E ≥ 1.15)</div>
+            <div class="table-wrap"><table id="tblElevated"></table></div>
+          </div>
+          <div>
+            <div style="font-weight:700; color:var(--teal); font-size:13px; margin-bottom:8px;" data-i18n="tbl_outperform">Strongest Outperformers (O/E ≤ 0.85)</div>
+            <div class="table-wrap"><table id="tblOutperform"></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Preventable Care & What-If Simulator -->
+    <section class="tab-panel" id="panel-preventable" role="tabpanel">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" data-i18n="pqi_trend_title">Statewide Preventable Hospitalizations (ICD-10)</h2>
+              <p class="panel-desc" data-i18n="pqi_trend_desc">Starts in 2016 to avoid the artificial ICD-9 to ICD-10 coding break.</p>
+            </div>
+            <select id="pqiConditionSelect" aria-label="Select PQI condition"></select>
+          </div>
+          <div class="chart-wrap"><canvas id="pqiTrendChart"></canvas></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" data-i18n="oe_scatter_title">Observed vs. Expected County Rates (2024)</h2>
+              <p class="panel-desc" data-i18n="oe_scatter_desc">Counties above the dashed line had more preventable stays than SDOH peers.</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="oeScatterChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Interactive Policy Cost Simulator -->
+      <div class="panel mt-18">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" data-i18n="sim_title">What-If Policy Savings Simulator</h2>
+            <p class="panel-desc" data-i18n="sim_desc">Explore illustrative inpatient stays and spending benchmarks if California reduced excess preventable hospitalizations across the 28 counties above the state median (862.9 / 100k).</p>
+          </div>
+        </div>
+        <div class="sim-box">
+          <label for="simSlider" style="font-weight:600; color:var(--navy); font-size:13.5px;" data-i18n="sim_label">
+            Target reduction in excess preventable admissions above peer median:
+          </label>
+          <div class="sim-slider-row">
+            <input type="range" id="simSlider" min="5" max="50" step="5" value="15" />
+            <span class="sim-pct-badge" id="simPctLabel">15%</span>
+          </div>
+          <div class="sim-outputs">
+            <div class="sim-out">
+              <div class="sim-out-val tabular" id="simAvoided">—</div>
+              <div class="sim-out-lbl" data-i18n="sim_avoided_lbl">Avoided inpatient stays / year</div>
+            </div>
+            <div class="sim-out">
+              <div class="sim-out-val tabular" style="color:var(--teal);" id="simMedicare">—</div>
+              <div class="sim-out-lbl" data-i18n="sim_medicare_lbl">Medicare payment proxy ($24,038/stay)</div>
+            </div>
+            <div class="sim-out">
+              <div class="sim-out-val tabular" style="color:var(--amber);" id="simHcai">—</div>
+              <div class="sim-out-lbl" data-i18n="sim_hcai_lbl">HCAI all-payer net rev. benchmark (2015)</div>
+            </div>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-top:10px;" data-i18n="sim_note">
+            Note: Illustrative planning benchmarks only — not causal ROI forecasts. Assumes unit cost equals average inpatient payment/revenue; actual savings depend on outpatient program costs.
+          </div>
+        </div>
+      </div>
+
+      <!-- Model 1 Regression Table -->
+      <div class="panel mt-18">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" data-i18n="m1_tbl_title">Model 1 Summary: County Risk-Adjustment Regression (OLS with HC3 SEs)</h2>
+            <p class="panel-desc" id="m1SubText"></p>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="tblModel1"></table></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Hospitals, Readmissions & Payer Mix -->
+    <section class="tab-panel" id="panel-hospitals" role="tabpanel">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" data-i18n="payer_title">Discharges vs. Net Revenue Share by Payer</h2>
+              <p class="panel-desc" data-i18n="payer_desc">Historical CA HCAI comparable hospitals (2010–2015): public payers carry most volume, commercial carries revenue.</p>
+            </div>
+            <select id="payerYearSelect" aria-label="Select historical payer year"></select>
+          </div>
+          <div class="chart-wrap"><canvas id="payerGapChart"></canvas></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" data-i18n="hrrp_q_title">Readmission Penalties by County Medi-Cal Share</h2>
+              <p class="panel-desc" data-i18n="hrrp_q_desc">FY 2026 CMS HRRP: share of evaluated condition measures exceeding ERR &gt; 1.0.</p>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="hrrpQuartileChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="panel mt-18">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" data-i18n="m2_tbl_title">Model 2 Summary: Safety-Net Equity &amp; Ownership (Hospital-Clustered)</h2>
+            <p class="panel-desc" data-i18n="m2_tbl_desc">Excludes CMS Star Rating (circular) and collinear SDOH items (r = 0.92–0.96 with Medi-Cal) to prevent bias.</p>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="tblModel2"></table></div>
+      </div>
+
+      <!-- Searchable California Hospital Explorer -->
+      <div class="panel mt-18">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" data-i18n="hosp_explorer_title">California Hospital Readmission Explorer (FY 2026)</h2>
+            <p class="panel-desc" data-i18n="hosp_explorer_desc">Filter 1,030 non-suppressed hospital-condition scores across 250 California hospitals.</p>
+          </div>
+        </div>
+        <div class="filters-row">
+          <input type="search" id="hospSearch" placeholder="Search hospital or city..." style="min-width:210px;" />
+          <select id="hospConditionFilter"><option value="">All Conditions</option></select>
+          <select id="hospOwnerFilter"><option value="">All Ownership Types</option></select>
+          <select id="hospPenaltyFilter">
+            <option value="">All Statuses</option>
+            <option value="yes">Penalized (ERR &gt; 1.0)</option>
+            <option value="no">At/Below Benchmark (≤ 1.0)</option>
+          </select>
+        </div>
+        <div class="table-wrap"><table id="tblHospitals"></table></div>
+        <div class="pagination">
+          <span id="hospPageInfo">—</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn" type="button" id="hospPrev">Prev</button>
+            <button class="btn" type="button" id="hospNext">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ED Recovery & Medicare DRG Costs -->
+    <section class="tab-panel" id="panel-ed" role="tabpanel">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" data-i18n="ed_chart_title">ED Encounters &amp; Admission Conversion (2012–2025)</h2>
+              <p class="panel-desc" data-i18n="ed_chart_desc">Visits rebounded past 2019 while inpatient admission share remains elevated.</p>
+            </div>
+            <select id="edRegionSelect" aria-label="Select California region"></select>
+          </div>
+          <div class="chart-wrap tall"><canvas id="edRecoveryChart"></canvas></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" data-i18n="drg_chart_title">Top California Medicare DRGs: Charges vs. Payments</h2>
+              <p class="panel-desc" data-i18n="drg_chart_desc">Billed chargemaster prices are multiple times actual Medicare payments.</p>
+            </div>
+          </div>
+          <div class="chart-wrap tall"><canvas id="drgBarChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="panel mt-18">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" data-i18n="drg_tbl_title">Top 15 California Inpatient MS-DRGs by Total Medicare Spend</h2>
+            <p class="panel-desc" data-i18n="drg_tbl_desc">Ranked across 410 MS-DRGs and 272 California acute care hospitals ($9.62B total payments).</p>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="tblDrg"></table></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SQL Warehouse & Data Quality -->
+    <section class="tab-panel" id="panel-sql" role="tabpanel">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" data-i18n="pipe_title">End-to-End Analytics Warehouse Pipeline</h2>
+            <p class="panel-desc" data-i18n="pipe_desc">Deterministic, reproducible workflow built natively on Mac with DuckDB SQL, Python statsmodels, LaTeX, and GitHub Pages.</p>
+          </div>
+        </div>
+        <div class="pipeline">
+          <div class="pipe-step">
+            <div class="pipe-num">STEP 1</div>
+            <div class="pipe-title" data-i18n="p1_t">10 Official Sources</div>
+            <div class="pipe-detail" data-i18n="p1_d">CA HCAI (PQI, ED, Payer), CMS (HRRP, Hospital Info, MS-DRG), CDC PLACES, GeoJSON. 98,502 records.</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">STEP 2</div>
+            <div class="pipe-title" data-i18n="p2_t">DuckDB Star Schema</div>
+            <div class="pipe-detail" data-i18n="p2_d">County macro, zero-padded CCN keys, ICD-9/10 flag, 5 dimensions, 7 facts, 7 analytics marts.</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">STEP 3</div>
+            <div class="pipe-title" data-i18n="p3_t">15 SQL QA Checks</div>
+            <div class="pipe-detail" data-i18n="p3_d">Uniqueness, 58-county completeness, 98.9% join rates, small-cell privacy suppression preserved.</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">STEP 4</div>
+            <div class="pipe-title" data-i18n="p4_t">Biostat Modeling</div>
+            <div class="pipe-detail" data-i18n="p4_d">HC3 OLS/WLS O/E ratios, VIF checks, hospital-clustered HRRP equity models, cost scenarios.</div>
+          </div>
+          <div class="pipe-step">
+            <div class="pipe-num">STEP 5</div>
+            <div class="pipe-title" data-i18n="p5_t">Executive Delivery</div>
+            <div class="pipe-detail" data-i18n="p5_d">Bilingual web dashboard, 2-page LaTeX Policy Brief PDF, and 9 Tableau-ready CSV exports.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel mt-18">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" data-i18n="qa_tbl_title">Automated Data Quality &amp; Privacy Suppression Audit</h2>
+            <p class="panel-desc" data-i18n="qa_tbl_desc">Generated directly from sql/04_data_quality_checks.sql inside warehouse/ca_healthcare.duckdb.</p>
+          </div>
+          <span class="badge badge-green" id="qaPassBadge">15 / 15 PASS</span>
+        </div>
+        <div class="table-wrap"><table id="tblQA"></table></div>
+      </div>
+
+      <div class="grid-2 mt-18">
+        <div class="panel">
+          <div class="panel-head" style="margin-bottom:8px;">
+            <div>
+              <h2 class="panel-title" data-i18n="sql_viewer_title">Inspect Warehouse SQL</h2>
+              <p class="panel-desc" data-i18n="sql_viewer_desc">Real production SQL snippets from the repository.</p>
+            </div>
+            <div class="pill-group" id="sqlTabPills"></div>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted);" id="sqlNote"></div>
+          <pre class="code-block" id="sqlCodeBlock"></pre>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" data-i18n="wh_tbl_title">Star-Schema Table Inventory</h2>
+              <p class="panel-desc" data-i18n="wh_tbl_desc">Row counts across dimensions, facts, marts, and audit tables.</p>
+            </div>
+          </div>
+          <div class="table-wrap"><table id="tblWarehouse"></table></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong style="color:var(--navy);">California Healthcare Pulse</strong> ·
+      <span data-i18n="footer_by">Built by Ka Wai Sit, M.S. Biostatistics</span> ·
+      <a href="https://github.com/ksitcode00/portfolio-project" target="_blank" rel="noopener" data-i18n="footer_portfolio">Analytics Portfolio</a>
+    </div>
+    <div data-i18n="footer_note">
+      Public, de-identified data only (CA HCAI, CMS, CDC PLACES). Observational associations are not causal effects.
+    </div>
+  </footer>
+
+  <div class="map-tooltip" id="mapTooltip" role="tooltip"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

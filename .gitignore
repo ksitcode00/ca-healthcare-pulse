@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# Raw downloads are reproducible via scripts/01_ingest_public_data.py
+data/raw/*.csv
+data/raw/*.json
+!data/raw/manifest.json
+
+# DuckDB warehouse binary (rebuilt deterministically from sql/)
+warehouse/*.duckdb
+warehouse/*.duckdb.wal
+
+# LaTeX build artifacts
+brief/*.aux
+brief/*.log
+brief/*.out
+brief/*.fls
+brief/*.fdb_latexmk
+brief/*.synctex.gz
+brief/preview_*.png
+
+# Temporary files
+*.tmp
+node_modules/

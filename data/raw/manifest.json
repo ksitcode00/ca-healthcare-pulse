@@ -1,0 +1,98 @@
+{
+  "generated_at_utc": "2026-12-23T04:15:12.510154+00:00",
+  "total_datasets": 10,
+  "total_records": 98502,
+  "total_bytes": 21358237,
+  "datasets": [
+    {
+      "id": "hcai_pqi_county",
+      "filename": "hcai_pqi_county.csv",
+      "source": "CA HCAI / CHHS Open Data",
+      "url": "https://data.chhs.ca.gov/dataset/f2b33545-db0a-4a53-a611-41de322e7c53/resource/7c7aed93-3643-43b8-92fc-324bf8fc13f2/download/ca-hcai-preventablehospitalizations-county_2005-2024.csv",
+      "bytes": 1330672,
+      "records": 17818,
+      "sha256": "7f28b8c8ba88a6e946fa536dda6a7a637afdc0cc7c7a9041590b46642d3faa26"
+    },
+    {
+      "id": "hcai_ed_facility",
+      "filename": "hcai_ed_facility.csv",
+      "source": "CA HCAI / CHHS Open Data",
+      "url": "https://data.chhs.ca.gov/dataset/5b5ec987-692c-4b63-a6cb-ef97db518ee7/resource/eb592e95-d6bd-4ec7-9493-840978188c88/download/encounters-by-facility_2012-2025_20260902.csv",
+      "bytes": 723735,
+      "records": 9114,
+      "sha256": "08d2a0f1cc8bc76e2698e691f16f588a2e0a5bea58db1a6b6275b7c3aa178d88"
+    },
+    {
+      "id": "hcai_payer_discharges",
+      "filename": "hcai_payer_discharges.csv",
+      "source": "CA HCAI / CHHS Open Data",
+      "url": "https://data.chhs.ca.gov/dataset/6a85824f-628b-404c-b787-5c2f80d4103a/resource/6e84913b-78bc-4065-a2b9-44f2bb31ab56/download/fourth-quarter-summary-hospital-utilization-discharges-by-payer-source.csv",
+      "bytes": 2027803,
+      "records": 11694,
+      "sha256": "25d257a50a99dbe5c00cdb51cae06062477e52680bd965b2ad8ccf24c78ef9d3"
+    },
+    {
+      "id": "hcai_payer_revenue",
+      "filename": "hcai_payer_revenue.csv",
+      "source": "CA HCAI / CHHS Open Data",
+      "url": "https://data.chhs.ca.gov/dataset/3f96ed40-2238-4127-940f-b33e65e81083/resource/a86015a1-6994-433e-9fc5-9470f2116854/download/fourth-quarter-summary-hospital-utilization-net-patient-revenue-by-payer-source.csv",
+      "bytes": 2057631,
+      "records": 10901,
+      "sha256": "114e34de3fd08169e7c271f18a425485114a95607016eefc1993b314f2300c9d"
+    },
+    {
+      "id": "cms_hrrp",
+      "filename": "cms_hrrp.csv",
+      "source": "CMS Provider Data Catalog (FY 2026)",
+      "url": "https://data.cms.gov/provider-data/sites/default/files/resources/a171bc36c488d3e0dc33ec63abb469a6_1770163617/FY_2026_Hospital_Readmissions_Reduction_Program_Hospital.csv",
+      "bytes": 2068464,
+      "records": 18330,
+      "sha256": "7e7915dd2751a1e59ac46dbc9194fb781e820962a04d47c31344ea2bb30c91f6"
+    },
+    {
+      "id": "cms_hospital_info",
+      "filename": "cms_hospital_info.csv",
+      "source": "CMS Provider Data Catalog (Oct 2026)",
+      "url": "https://data.cms.gov/provider-data/sites/default/files/resources/d3bf87c5505155f549d603688414f3c6_1793059553/Hospital_General_Information_2.csv",
+      "bytes": 1461350,
+      "records": 5435,
+      "sha256": "ff2a82a7149975fb86348e7f901aa3bcd9f3701e8b0ecd0ab34702df193ff559"
+    },
+    {
+      "id": "cdc_places_ca",
+      "filename": "cdc_places_ca.json",
+      "source": "CDC PLACES County Data (Socrata API)",
+      "url": "https://data.cdc.gov/resource/swc5-untb.json?stateabbr=CA&$limit=50000",
+      "bytes": 2806048,
+      "records": 4640,
+      "sha256": "169a2b797826c893f41ff53e36faf72b30ec26053a6b9457f49b9aae168d221c"
+    },
+    {
+      "id": "ca_counties_geojson",
+      "filename": "ca_counties.geojson",
+      "source": "Code for America (click_that_hood)",
+      "url": "https://raw.githubusercontent.com/codeforamerica/click_that_hood/master/public/data/california-counties.geojson",
+      "bytes": 416370,
+      "records": 58,
+      "sha256": "d50f58b8a3a263a4cf6992a216d3fca4d1e73a4c3ec65e9800bbfa08cc95820a"
+    },
+    {
+      "id": "cms_medicare_drg_ca",
+      "filename": "cms_medicare_drg_ca.json",
+      "source": "CMS Medicare Inpatient Hospitals by Provider & Service (CA)",
+      "url": "https://data.cms.gov/data-api/v1/dataset/690ddc6c-2767-4618-b277-420ffb2bf27c/data?filter[Rndrng_Prvdr_State_Abrvtn]=CA",
+      "bytes": 8208442,
+      "records": 13302,
+      "sha256": "c9b3e3607cbe35ff4cfa3bf0c801affbab2e7aa354eec13f5924adab424a09ea"
+    },
+    {
+      "id": "hcai_payer_county_2012_2023",
+      "filename": "hcai_payer_county.csv",
+      "source": "CA HCAI / CHHS Open Data (Inpatient Expected Payer by County)",
+      "url": "https://data.chhs.ca.gov/dataset/44f54d54-e12c-4c06-b32e-924ecf4410d5/resource/6365cd77-61c5-4cda-a6cb-4f052fcf3949/download/expectedpayerpddmasked_.csv",
+      "bytes": 257722,
+      "records": 7210,
+      "sha256": "37027608ac1af3f05afb19a1d5f61603d5b57c05ab79e86efc9a9763f2aee913"
+    }
+  ]
+}

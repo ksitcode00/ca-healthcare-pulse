@@ -1,0 +1,561 @@
+{
+  "model1_county_oe": {
+    "n_counties_modeled": 56,
+    "n_counties_excluded_suppressed": 2,
+    "pqi_year": 2024,
+    "r_squared": 0.126,
+    "adj_r_squared": 0.093,
+    "wls_r_squared": 0.186,
+    "log_ols_r_squared": 0.116,
+    "large_counties_n": 41,
+    "large_counties_r_squared": 0.264,
+    "raw_vs_oe_spearman_rho": 0.911,
+    "median_pqi_risk_adj_rate": 867.3,
+    "elevated_count": 16,
+    "outperforming_count": 18,
+    "coefficients": [
+      {
+        "term": "const",
+        "label": "Intercept",
+        "coef": 796.6,
+        "se_hc3": 318.92,
+        "ci_low": 171.53,
+        "ci_high": 1421.67,
+        "p_value": 0.0125,
+        "vif": null
+      },
+      {
+        "term": "medi_cal_share_pct",
+        "label": "Medi-Cal Discharge Share (+1 pp)",
+        "coef": 2.84,
+        "se_hc3": 11.39,
+        "ci_low": -19.48,
+        "ci_high": 25.15,
+        "p_value": 0.8033,
+        "vif": 2.83
+      },
+      {
+        "term": "sdoh_chronic_index",
+        "label": "SDOH & Chronic Burden Index (+1 SD)",
+        "coef": 72.69,
+        "se_hc3": 91.86,
+        "ci_low": -107.35,
+        "ci_high": 252.72,
+        "p_value": 0.4288,
+        "vif": 2.83
+      }
+    ],
+    "sensitivity": {
+      "wls_medi_cal_coef": 14.92,
+      "wls_sdoh_index_coef": -19.56,
+      "big_counties_medi_cal_coef": 27.18,
+      "big_counties_sdoh_index_coef": -103.92,
+      "max_vif_collapsed_model": 2.83,
+      "max_vif_uncollapsed_4var": 26.74
+    },
+    "biggest_elevated_oe": [
+      {
+        "county_name": "Yuba",
+        "pqi_overall_risk_adj_rate": 1437.8,
+        "expected_pqi_rate": 919.5684638541037,
+        "pqi_oe_ratio": 1.5635594917793065,
+        "raw_rank_worst": 1,
+        "oe_rank_worst": 1,
+        "medi_cal_share_pct": 34.85
+      },
+      {
+        "county_name": "Butte",
+        "pqi_overall_risk_adj_rate": 1311.2,
+        "expected_pqi_rate": 860.8115441982404,
+        "pqi_oe_ratio": 1.5232137729068809,
+        "raw_rank_worst": 4,
+        "oe_rank_worst": 2,
+        "medi_cal_share_pct": 31.41
+      },
+      {
+        "county_name": "Shasta",
+        "pqi_overall_risk_adj_rate": 1160.3,
+        "expected_pqi_rate": 821.3538389198309,
+        "pqi_oe_ratio": 1.4126676531102842,
+        "raw_rank_worst": 8,
+        "oe_rank_worst": 3,
+        "medi_cal_share_pct": 26.19
+      },
+      {
+        "county_name": "Sacramento",
+        "pqi_overall_risk_adj_rate": 1217.8,
+        "expected_pqi_rate": 863.1507861621512,
+        "pqi_oe_ratio": 1.4108774730018312,
+        "raw_rank_worst": 7,
+        "oe_rank_worst": 4,
+        "medi_cal_share_pct": 30.1
+      },
+      {
+        "county_name": "Glenn",
+        "pqi_overall_risk_adj_rate": 1322.3,
+        "expected_pqi_rate": 938.9872718905413,
+        "pqi_oe_ratio": 1.4082193013518738,
+        "raw_rank_worst": 3,
+        "oe_rank_worst": 5,
+        "medi_cal_share_pct": 32.06
+      }
+    ],
+    "top_outperformers_oe": [
+      {
+        "county_name": "Mono",
+        "pqi_overall_risk_adj_rate": 318.2,
+        "expected_pqi_rate": 843.3115528575426,
+        "pqi_oe_ratio": 0.377321997928033,
+        "raw_rank_worst": 56,
+        "oe_rank_worst": 56,
+        "medi_cal_share_pct": 36.12
+      },
+      {
+        "county_name": "Trinity",
+        "pqi_overall_risk_adj_rate": 358.9,
+        "expected_pqi_rate": 872.2490380027743,
+        "pqi_oe_ratio": 0.41146505683948764,
+        "raw_rank_worst": 55,
+        "oe_rank_worst": 55,
+        "medi_cal_share_pct": 28.22
+      },
+      {
+        "county_name": "Plumas",
+        "pqi_overall_risk_adj_rate": 442.5,
+        "expected_pqi_rate": 821.1345564723379,
+        "pqi_oe_ratio": 0.5388885372222266,
+        "raw_rank_worst": 54,
+        "oe_rank_worst": 54,
+        "medi_cal_share_pct": 30.27
+      },
+      {
+        "county_name": "Imperial",
+        "pqi_overall_risk_adj_rate": 686.6,
+        "expected_pqi_rate": 1097.7730691505933,
+        "pqi_oe_ratio": 0.625448026823303,
+        "raw_rank_worst": 42,
+        "oe_rank_worst": 53,
+        "medi_cal_share_pct": 35.76
+      },
+      {
+        "county_name": "Lassen",
+        "pqi_overall_risk_adj_rate": 580.3,
+        "expected_pqi_rate": 904.4005926387201,
+        "pqi_oe_ratio": 0.6416404464164386,
+        "raw_rank_worst": 51,
+        "oe_rank_worst": 52,
+        "medi_cal_share_pct": 30.71
+      }
+    ],
+    "biggest_rank_relief": [
+      {
+        "county_name": "Kern",
+        "pqi_overall_risk_adj_rate": 963.4,
+        "expected_pqi_rate": 1043.287991087863,
+        "pqi_oe_ratio": 0.9234267126907483,
+        "raw_rank_worst": 20,
+        "oe_rank_worst": 37,
+        "medi_cal_share_pct": 43.05
+      },
+      {
+        "county_name": "Merced",
+        "pqi_overall_risk_adj_rate": 989.1,
+        "expected_pqi_rate": 1060.3418288660193,
+        "pqi_oe_ratio": 0.9328123941482072,
+        "raw_rank_worst": 18,
+        "oe_rank_worst": 35,
+        "medi_cal_share_pct": 41.99
+      },
+      {
+        "county_name": "Tulare",
+        "pqi_overall_risk_adj_rate": 1025.6,
+        "expected_pqi_rate": 1049.9571430573228,
+        "pqi_oe_ratio": 0.9768017740358446,
+        "raw_rank_worst": 16,
+        "oe_rank_worst": 31,
+        "medi_cal_share_pct": 41.7
+      },
+      {
+        "county_name": "Imperial",
+        "pqi_overall_risk_adj_rate": 686.6,
+        "expected_pqi_rate": 1097.7730691505933,
+        "pqi_oe_ratio": 0.625448026823303,
+        "raw_rank_worst": 42,
+        "oe_rank_worst": 53,
+        "medi_cal_share_pct": 35.76
+      },
+      {
+        "county_name": "Fresno",
+        "pqi_overall_risk_adj_rate": 1054.0,
+        "expected_pqi_rate": 997.3781708376385,
+        "pqi_oe_ratio": 1.0567706721662138,
+        "raw_rank_worst": 14,
+        "oe_rank_worst": 24,
+        "medi_cal_share_pct": 39.65
+      }
+    ]
+  },
+  "model2_hrrp_equity": {
+    "n_hospital_condition_rows": 1030,
+    "n_unique_hospitals": 250,
+    "n_suppressed_rows": 951,
+    "overall_penalized_pct": 55.0,
+    "pct_hospitals_any_penalty": 89.6,
+    "ols_r_squared": 0.06,
+    "ols_coefficients": [
+      {
+        "term": "Intercept",
+        "label": "Intercept (Non-Profit, Heart Attack)",
+        "coef": 0.9473,
+        "ci_low": 0.9186,
+        "ci_high": 0.9761,
+        "p_value": 0.0
+      },
+      {
+        "term": "medi_cal_per10pp",
+        "label": "County Medi-Cal Share (+10 pp)",
+        "coef": 0.0153,
+        "ci_low": 0.0062,
+        "ci_high": 0.0244,
+        "p_value": 0.001
+      },
+      {
+        "term": "C(ownership_group, Treatment('Non-Profit'))[T.For-Profit]",
+        "label": "For-Profit vs. Non-Profit",
+        "coef": 0.0277,
+        "ci_low": 0.0129,
+        "ci_high": 0.0424,
+        "p_value": 0.0002
+      },
+      {
+        "term": "C(ownership_group, Treatment('Non-Profit'))[T.Government / Public]",
+        "label": "Government/Public vs. Non-Profit",
+        "coef": 0.0084,
+        "ci_low": -0.0073,
+        "ci_high": 0.024,
+        "p_value": 0.2951
+      }
+    ],
+    "logit_odds_ratios": [
+      {
+        "term": "medi_cal_per10pp",
+        "label": "County Medi-Cal Share (+10 pp)",
+        "odds_ratio": 1.69,
+        "ci_low": 1.33,
+        "ci_high": 2.16,
+        "p_value": 0.0
+      },
+      {
+        "term": "C(ownership_group, Treatment('Non-Profit'))[T.For-Profit]",
+        "label": "For-Profit vs. Non-Profit",
+        "odds_ratio": 1.97,
+        "ci_low": 1.39,
+        "ci_high": 2.79,
+        "p_value": 0.0001
+      },
+      {
+        "term": "C(ownership_group, Treatment('Non-Profit'))[T.Government / Public]",
+        "label": "Government/Public vs. Non-Profit",
+        "odds_ratio": 1.47,
+        "ci_low": 0.91,
+        "ci_high": 2.38,
+        "p_value": 0.1169
+      }
+    ],
+    "sensitivity_diabetes_z_err_coef": 0.0063,
+    "sensitivity_diabetes_z_p_value": 0.0201,
+    "collinearity_note": "County diabetes, food insecurity, and Medi-Cal share correlate at r=0.92\u20130.96; primary equity model uses Medi-Cal share directly to prevent collinear sign reversal.",
+    "by_star_rating": [
+      {
+        "star_rating": 1,
+        "hospitals": 29,
+        "measures": 104,
+        "mean_err": 1.054,
+        "penalized_pct": 72.1,
+        "avg_county_medi_cal": 32.3
+      },
+      {
+        "star_rating": 2,
+        "hospitals": 57,
+        "measures": 236,
+        "mean_err": 1.038,
+        "penalized_pct": 72.0,
+        "avg_county_medi_cal": 31.4
+      },
+      {
+        "star_rating": 3,
+        "hospitals": 61,
+        "measures": 241,
+        "mean_err": 1.015,
+        "penalized_pct": 60.2,
+        "avg_county_medi_cal": 32.7
+      },
+      {
+        "star_rating": 4,
+        "hospitals": 65,
+        "measures": 303,
+        "mean_err": 0.989,
+        "penalized_pct": 41.9,
+        "avg_county_medi_cal": 28.8
+      },
+      {
+        "star_rating": 5,
+        "hospitals": 25,
+        "measures": 127,
+        "mean_err": 0.964,
+        "penalized_pct": 32.3,
+        "avg_county_medi_cal": 26.3
+      }
+    ],
+    "by_medi_cal_quartile": [
+      {
+        "quartile": "Q1 Lowest Medi-Cal",
+        "hospitals": 64,
+        "mc_range": "15.1%\u201326.1%",
+        "mean_err": 0.996,
+        "pct_measures_penalized": 46.0,
+        "pct_hospitals_any_penalty": 85.9
+      },
+      {
+        "quartile": "Q2 Low-Mid",
+        "hospitals": 61,
+        "mc_range": "26.2%\u201333.3%",
+        "mean_err": 1.01,
+        "pct_measures_penalized": 53.6,
+        "pct_hospitals_any_penalty": 88.5
+      },
+      {
+        "quartile": "Q3 High-Mid",
+        "hospitals": 88,
+        "mc_range": "33.6%\u201334.3%",
+        "mean_err": 1.018,
+        "pct_measures_penalized": 63.4,
+        "pct_hospitals_any_penalty": 94.3
+      },
+      {
+        "quartile": "Q4 Highest Medi-Cal",
+        "hospitals": 37,
+        "mc_range": "34.9%\u201343.0%",
+        "mean_err": 1.009,
+        "pct_measures_penalized": 59.3,
+        "pct_hospitals_any_penalty": 86.5
+      }
+    ],
+    "by_condition": [
+      {
+        "condition": "Pneumonia",
+        "hospitals": 237,
+        "mean_err": 1.026,
+        "penalized_pct": 61.2,
+        "mean_pred_rate": 16.9
+      },
+      {
+        "condition": "Heart Failure",
+        "hospitals": 233,
+        "mean_err": 1.016,
+        "penalized_pct": 59.7,
+        "mean_pred_rate": 19.9
+      },
+      {
+        "condition": "Heart Attack (AMI)",
+        "hospitals": 140,
+        "mean_err": 1.014,
+        "penalized_pct": 59.3,
+        "mean_pred_rate": 14.3
+      },
+      {
+        "condition": "COPD",
+        "hospitals": 199,
+        "mean_err": 1.002,
+        "penalized_pct": 50.8,
+        "mean_pred_rate": 18.8
+      },
+      {
+        "condition": "Coronary Bypass (CABG)",
+        "hospitals": 86,
+        "mean_err": 1.005,
+        "penalized_pct": 48.8,
+        "mean_pred_rate": 11.3
+      },
+      {
+        "condition": "Hip/Knee Replacement",
+        "hospitals": 135,
+        "mean_err": 0.98,
+        "penalized_pct": 42.2,
+        "mean_pred_rate": 5.0
+      }
+    ],
+    "by_ownership": [
+      {
+        "ownership_group": "For-Profit",
+        "hospitals": 69,
+        "measures": 254,
+        "mean_err": 1.031,
+        "penalized_pct": 66.9,
+        "avg_medi_cal": 31.2
+      },
+      {
+        "ownership_group": "Government / Public",
+        "hospitals": 36,
+        "measures": 142,
+        "mean_err": 1.01,
+        "penalized_pct": 58.5,
+        "avg_medi_cal": 29.8
+      },
+      {
+        "ownership_group": "Other",
+        "hospitals": 2,
+        "measures": 7,
+        "mean_err": 1.024,
+        "penalized_pct": 57.1,
+        "avg_medi_cal": 27.2
+      },
+      {
+        "ownership_group": "Non-Profit",
+        "hospitals": 143,
+        "measures": 627,
+        "mean_err": 1.001,
+        "penalized_pct": 49.4,
+        "avg_medi_cal": 30.3
+      }
+    ]
+  },
+  "model3_ed_and_scenarios": {
+    "ed_recovery": {
+      "latest_year": 2025,
+      "encounters_2019": 14853783,
+      "encounters_2020": 11875714,
+      "encounters_latest": 15454035,
+      "encounters_pct_vs_2019": 4.0,
+      "admits_2019": 2006473,
+      "admits_latest": 2223515,
+      "admit_conv_2019_pct": 13.51,
+      "admit_conv_2020_pct": 15.59,
+      "admit_conv_latest_pct": 14.39,
+      "regional_latest": [
+        {
+          "region": "Sacramento Metro",
+          "total_encounters": 1158185,
+          "admitted": 157532,
+          "admit_conv_pct": 13.6,
+          "encounters_index_2019": 110.1
+        },
+        {
+          "region": "Bay Area",
+          "total_encounters": 2810775,
+          "admitted": 363502,
+          "admit_conv_pct": 12.93,
+          "encounters_index_2019": 107.8
+        },
+        {
+          "region": "Central Coast",
+          "total_encounters": 594429,
+          "admitted": 76183,
+          "admit_conv_pct": 12.82,
+          "encounters_index_2019": 107.7
+        },
+        {
+          "region": "Central Valley",
+          "total_encounters": 1959846,
+          "admitted": 250660,
+          "admit_conv_pct": 12.79,
+          "encounters_index_2019": 104.2
+        },
+        {
+          "region": "Northern & Sierra",
+          "total_encounters": 640404,
+          "admitted": 73013,
+          "admit_conv_pct": 11.4,
+          "encounters_index_2019": 102.5
+        },
+        {
+          "region": "Southern California",
+          "total_encounters": 8290396,
+          "admitted": 1302625,
+          "admit_conv_pct": 15.71,
+          "encounters_index_2019": 101.9
+        }
+      ]
+    },
+    "payer_gap_summary": {
+      "hist_year": 2015,
+      "medi_cal_net_rev_per_disch": 25823.0,
+      "commercial_net_rev_per_disch": 48745.0,
+      "all_payer_net_rev_per_disch": 30699.0,
+      "commercial_to_medi_cal_ratio": 1.89,
+      "rows": [
+        {
+          "payer_group": "Medi-Cal",
+          "discharge_share_pct": 33.6,
+          "revenue_share_pct": 28.26,
+          "net_rev_per_discharge": 25823.0,
+          "share_gap_pp": -5.34
+        },
+        {
+          "payer_group": "Medicare",
+          "discharge_share_pct": 37.28,
+          "revenue_share_pct": 28.62,
+          "net_rev_per_discharge": 23569.0,
+          "share_gap_pp": -8.66
+        },
+        {
+          "payer_group": "Commercial / Private",
+          "discharge_share_pct": 26.16,
+          "revenue_share_pct": 41.53,
+          "net_rev_per_discharge": 48745.0,
+          "share_gap_pp": 15.37
+        },
+        {
+          "payer_group": "Indigent Programs",
+          "discharge_share_pct": 1.29,
+          "revenue_share_pct": 0.64,
+          "net_rev_per_discharge": 15360.0,
+          "share_gap_pp": -0.65
+        },
+        {
+          "payer_group": "Other Payers",
+          "discharge_share_pct": 1.67,
+          "revenue_share_pct": 0.94,
+          "net_rev_per_discharge": 17222.0,
+          "share_gap_pp": -0.73
+        }
+      ]
+    },
+    "cost_scenario": {
+      "benchmark_pqi_median_rate": 862.9,
+      "total_pqi_admissions_modeled": 279899,
+      "est_excess_admissions_above_median": 37340,
+      "counties_above_median": 28,
+      "unit_cost_hcai_2015_all_payer": 30699,
+      "unit_cost_medicare_total_pmt": 24038,
+      "unit_cost_medicare_only_pmt": 20814,
+      "scenarios": [
+        {
+          "reduction_pct": 10,
+          "avoided_admissions": 3734,
+          "savings_hist_hcai_m": 114.6,
+          "savings_medicare_proxy_m": 89.8
+        },
+        {
+          "reduction_pct": 15,
+          "avoided_admissions": 5601,
+          "savings_hist_hcai_m": 171.9,
+          "savings_medicare_proxy_m": 134.6
+        },
+        {
+          "reduction_pct": 25,
+          "avoided_admissions": 9335,
+          "savings_hist_hcai_m": 286.6,
+          "savings_medicare_proxy_m": 224.4
+        },
+        {
+          "reduction_pct": 50,
+          "avoided_admissions": 18670,
+          "savings_hist_hcai_m": 573.1,
+          "savings_medicare_proxy_m": 448.8
+        }
+      ],
+      "note": "Illustrative benchmark scenarios only; not causal forecasts. Excess admissions apply each county's risk-adjusted rate gap above the California county median to reported PQI-90 hospitalizations."
+    }
+  }
+}

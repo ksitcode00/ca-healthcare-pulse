@@ -1,0 +1,29 @@
+name: CI Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run frontend and data contract tests
+        run: node --test tests/test_frontend.mjs
+      - name: Validate JSON payloads and required deliverables
+        run: |
+          python3 -c "
+          import json, pathlib
+          p = json.loads(pathlib.Path('docs/data/dashboard_payload.json').read_text())
+          assert len(p['counties']) == 58
+          assert len(p['qa_audit']) == 15
+          assert all(q['status'] == 'PASS' for q in p['qa_audit'])
+          assert pathlib.Path('docs/CA_Healthcare_Policy_Brief.pdf').stat().st_size > 100000
+          print('CI payload validation PASSED')
+          "

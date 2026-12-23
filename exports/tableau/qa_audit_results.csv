@@ -1,0 +1,16 @@
+check_id,category,check_name,observed_value,expected_value,status
+CHK-01,Completeness,dim_county has exactly 58 California counties,58,58,PASS
+CHK-02,Completeness,mart_county_overview covers all 58 counties without duplicates,58 rows / 58 distinct,58 / 58,PASS
+CHK-03,Integrity,STATEWIDE aggregate excluded from fact_county_pqi,0,0,PASS
+CHK-04,Uniqueness,"No duplicate (year, county, pqi_code, coding_system) in fact_county_pqi",0,0,PASS
+CHK-05,Uniqueness,"No duplicate (year, oshpd_id) in fact_hospital_ed",0,0,PASS
+CHK-06,Validity,No negative hospitalization counts or rates in fact_county_pqi,0,0,PASS
+CHK-07,Validity,No negative ED encounters in fact_hospital_ed,0,0,PASS
+CHK-08,Formatting,All CMS CCN Facility IDs preserved as 6-character strings,0,0,PASS
+CHK-09,Privacy Governance,Suppressed HCAI PQI small-cell rows flagged (never coerced to zero),258 flagged (0 zero-coerced),">= 0 flagged, 0 coerced",PASS
+CHK-10,Privacy Governance,HCAI county payer small-cell & complementary suppression flags retained,39 suppressed rows,> 0 preserved,PASS
+CHK-11,Privacy Governance,"CMS HRRP ""Too Few to Report"" rows flagged as suppressed",963 suppressed rows,> 0 preserved,PASS
+CHK-12,Referential Integrity,CMS HRRP hospitals matched to CMS Hospital General Info (>= 98%),98.9%,>= 98.0%,PASS
+CHK-13,Referential Integrity,CMS Medicare DRG hospitals matched to CMS Hospital Info (>= 95%),98.9%,>= 95.0%,PASS
+CHK-14,Completeness,CDC PLACES SDOH & chronic burden covers all 58 counties,58,58,PASS
+CHK-15,Data Cleaning,Historical HCAI payer files normalized to canonical 58 counties,56 counties,<= 58,PASS

@@ -1,0 +1,145 @@
+\documentclass[8.5pt,letterpaper]{article}
+\usepackage[margin=0.40in,top=0.30in,bottom=0.34in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+\definecolor{navy}{HTML}{0F2942}
+\definecolor{teal}{HTML}{0E7490}
+\definecolor{amber}{HTML}{C26D1F}
+\definecolor{crimson}{HTML}{B83A3A}
+\definecolor{slate}{HTML}{526071}
+\definecolor{softbg}{HTML}{F4F7FA}
+\definecolor{linecol}{HTML}{D4DEE8}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\scriptsize\color{slate}California Healthcare Utilization, Quality \& Equity Analytics Warehouse $\cdot$ Ka Wai Sit}
+\fancyfoot[R]{\scriptsize\color{slate}Page \thepage\ of 2}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\setlist[itemize]{leftmargin=1.2em,itemsep=1pt,topsep=1pt}
+\setlist[enumerate]{leftmargin=1.3em,itemsep=1pt,topsep=1pt}
+
+\newcommand{\sechead}[1]{\vspace{3pt}{\color{navy}\bfseries\small #1}\\[-5pt]{\color{teal}\rule{\textwidth}{0.8pt}}\vspace{1.5pt}}
+\newcommand{\kpibox}[2]{\fcolorbox{linecol}{softbg}{\parbox{\dimexpr0.235\textwidth-2\fboxsep-2\fboxrule}{\centering\vspace{2.5pt}{\large\bfseries\color{navy} #1}\\[1pt]{\scriptsize\color{slate} #2}\vspace{2.5pt}}}}
+
+\begin{document}
+\footnotesize
+
+% -------------------- PAGE 1 HEADER --------------------
+\colorbox{navy}{\parbox{\dimexpr\textwidth-2\fboxsep}{\vspace{5pt}\hspace{4pt}
+\begin{minipage}{0.73\textwidth}
+{\scriptsize\color{white!80!teal}EXECUTIVE POLICY \& ANALYTICS BRIEF $\cdot$ PUBLIC CALIFORNIA DATA}\\[1.5pt]
+{\Large\bfseries\color{white}California Healthcare Utilization, Quality \& Equity}\\[1.5pt]
+{\footnotesize\color{white!88!black}Risk-adjusted preventable hospitalizations, safety-net readmission penalties, and cost opportunities}
+\end{minipage}\hfill
+\begin{minipage}{0.24\textwidth}\raggedleft
+{\scriptsize\color{white!85!black}\textbf{Prepared by}}\\
+{\footnotesize\color{white}Ka Wai Sit, M.S. Biostatistics}\\
+{\scriptsize\color{white!78!black}December 2026}\\
+{\scriptsize\color{white!78!black}\href{https://github.com/ksitcode00/ca-healthcare-pulse}{\underline{GitHub} $\cdot$ Live Dashboard}}
+\end{minipage}\hspace{4pt}\vspace{4pt}}}
+
+\vspace{4pt}
+\noindent\kpibox{98,502}{Official Records Integrated\\(HCAI, CMS, CDC PLACES)}\hfill
+\kpibox{89.6\%}{CA Hospitals w/ $\geq$1\\HRRP Penalty (FY 2026)}\hfill
+\kpibox{1.89$\times$}{Commercial vs.\ Medi-Cal\\Net Rev./Discharge (2015)}\hfill
+\kpibox{\$135M}{Illustrative Impact of 15\%\\Excess PQI Reduction}
+
+\vspace{3pt}
+\textbf{\color{navy}Executive Summary.} California hospitals face simultaneous volume, acuity, and equity pressures. This brief integrates \textbf{10 official, de-identified public datasets} into a validated DuckDB SQL star schema (15/15 automated QA checks passing; statewide aggregates isolated; small-cell privacy suppression preserved). Across 58 counties, 250 HRRP-evaluated hospitals, and \$9.62B in Medicare inpatient payments, three takeaways stand out: \textbf{(1)} preventable hospitalizations vary widely even after adjusting for Medi-Cal share and SDOH burden; \textbf{(2)} hospitals in high-Medi-Cal counties face \textbf{1.69$\times$ higher odds} of readmission penalty (\textit{p} $<$ 0.001); and \textbf{(3)} ED encounters surpass 2019 levels (+4.0\%) with elevated inpatient conversion (13.5\% $\rightarrow$ 14.4\%).
+
+\sechead{1. Data Architecture \& Governance Controls}
+\begin{tabularx}{\textwidth}{@{} l l X @{}}
+\toprule
+\textbf{Source} & \textbf{Coverage} & \textbf{Warehouse Grain \& Governance Control} \\
+\midrule
+CA HCAI PQI & 2005--2024 (ICD-9/10) & Unified coding flag; \texttt{STATEWIDE} separated; 258 small-cell rows flagged, never zero-coerced. \\
+CA HCAI ED & 2012--2025 (377 fac.) & Pivoted to hospital-year grain; treat-and-release vs.\ inpatient conversion separated. \\
+CA HCAI Payer & 2012--2025 + 2010--15 & 58-county expected payer (39 suppressed rows flagged) + historical revenue gap benchmark. \\
+CMS HRRP / Info & FY 2026 (378 hosp.) & 6-digit zero-padded CCN keys; 98.9\% join match; 963 ``Too Few to Report'' rows preserved. \\
+CMS MS-DRG / CDC & CA DRG + 58 counties & 13,302 hospital-DRG rows (\$9.62B) + 40 CDC PLACES chronic and SDOH indicators. \\
+\bottomrule
+\end{tabularx}
+
+\sechead{2. Finding 1: Preventable Hospitalizations Require Risk Adjustment (O/E Analysis)}
+Using 2024 ICD-10 PQI-90 (composite preventable adult hospitalizations), we fit a parsimonious OLS model with HC3 robust SEs across 56 unsuppressed counties adjusting for \textbf{Medi-Cal discharge share} and a standardized \textbf{SDOH \& Chronic Burden Index} (diabetes, uninsured, food insecurity, housing insecurity; max VIF = 2.83 vs.\ 26.74 uncollapsed). The model explains 12.6\% of variance (WLS 18.6\%), indicating that \textbf{demographics alone do not explain county disparities}: 16 counties exceed expected utilization by $\geq$15\% (O/E $\geq$ 1.15), while 18 outperform by $\geq$15\% (O/E $\leq$ 0.85). Younger high-poverty counties (e.g., San Bernardino) appear deceptively milder in raw counts than after demographic adjustment.
+
+\begin{center}\vspace{-5pt}
+\includegraphics[width=0.92\textwidth,height=2.22in,keepaspectratio]{../figures/fig1_observed_vs_expected_pqi.png}\vspace{-7pt}
+\end{center}
+
+\sechead{3. Finding 2: Structural Payer Reimbursement Gap Strains Safety-Net Hospitals}
+In California's latest historical comparable-hospital revenue-by-payer summary (2015), \textbf{public payers represented 70.9\% of inpatient discharges but only 56.9\% of net patient revenue}. Commercial insurers generated 41.5\% of net revenue from 26.2\% of discharges (\$48,745/stay), nearly double Medi-Cal (\$25,823/stay; 1.89$\times$ ratio). Combined with 2025 county expected payer data, counties relying heavily on Medi-Cal face thinner operating margins to fund transitional care and outpatient chronic-disease infrastructure.
+
+\begin{center}\vspace{-5pt}
+\includegraphics[width=0.90\textwidth,height=2.05in,keepaspectratio]{../figures/fig2_payer_revenue_gap.png}\vspace{-7pt}
+\end{center}
+
+\newpage
+% -------------------- PAGE 2 --------------------
+\sechead{4. Finding 3: CMS Readmission Penalties Disproportionately Hit High-Medi-Cal Counties}
+Across \textbf{1,030 non-suppressed hospital-condition rows} (250 California hospitals, FY 2026 HRRP), 55.0\% of evaluated measures exceeded the federal benchmark (ERR $>$ 1.0), and \textbf{89.6\% of hospitals faced at least one penalized measure}. We fit hospital-clustered OLS and logistic models excluding CMS Star Rating to avoid circular over-adjustment (and excluding collinear SDOH items correlated \textit{r} = 0.92--0.96 with Medi-Cal share):
+\begin{itemize}
+    \item \textbf{Safety-net exposure:} Each +10 percentage points in county Medi-Cal share is associated with \textbf{+0.0153 higher ERR} (\textit{p} = 0.0010) and \textbf{1.69$\times$ higher odds of penalty} (95\% CI [1.33, 2.16], \textit{p} $<$ 0.001).
+    \item \textbf{Ownership gap:} For-profit hospitals exhibit \textbf{+0.0277 higher ERR} (\textit{p} = 0.0002) and \textbf{1.97$\times$ penalty odds} (95\% CI [1.39, 2.79]) relative to non-profit hospitals; government/public differences are not statistically significant after Medi-Cal adjustment.
+\end{itemize}
+
+\begin{center}\vspace{-6pt}
+\includegraphics[width=0.90\textwidth,height=1.96in,keepaspectratio]{../figures/fig3_hrrp_safety_net_equity.png}\vspace{-8pt}
+\end{center}
+
+\sechead{5. Finding 4: Post-Pandemic ED Volume Recovery \& Acute Cost Concentration}
+Statewide California ED encounters fell sharply in 2020 (11.88M) but rebounded to \textbf{15.45M in 2025} (\textbf{+4.0\% vs.\ 2019}). Crucially, the share of ED visits converted to inpatient admissions remains elevated (13.51\% in 2019 $\rightarrow$ 15.59\% in 2020 $\rightarrow$ \textbf{14.39\% in 2025}), pointing to persistently higher acuity and delayed outpatient care. Across California Medicare inpatient claims (\$9.62B across 410 MS-DRGs), submitted charges routinely exceed Medicare reimbursement by multiple times, highlighting why cost-savings models must rely on \emph{actual payments} rather than hospital chargemaster prices.
+
+\begin{center}\vspace{-6pt}
+\includegraphics[width=0.92\textwidth,height=1.98in,keepaspectratio]{../figures/fig4_ed_trajectory_and_drg.png}\vspace{-8pt}
+\end{center}
+
+\sechead{6. Prioritized Action Plan \& Illustrative Cost-Savings Benchmark}
+Across 28 California counties above the median PQI-90 risk-adjusted rate (862.9 per 100k adults), an estimated \textbf{37,340 excess preventable admissions} occurred in 2024. The table translates targeted reductions into \emph{illustrative} avoided stays and spending benchmarks (historical HCAI all-payer net revenue of \$30,699/stay vs.\ CMS Medicare total average payment of \$24,038/stay):
+
+\vspace{2pt}
+\noindent\begin{minipage}[t]{0.46\textwidth}
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} r r r r @{}}
+\toprule
+\textbf{Reduction} & \textbf{Avoided Stays} & \textbf{HCAI Bench.} & \textbf{Medicare} \\
+\midrule
+        10\% & 3,734 & \$114.6M & \$89.8M \\
+        15\% & 5,601 & \$171.9M & \$134.6M \\
+        25\% & 9,335 & \$286.6M & \$224.4M \\
+        50\% & 18,670 & \$573.1M & \$448.8M \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}\\
+{\scriptsize\color{slate}\emph{Illustrative benchmark scenarios; not causal forecasts.}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\textbf{\color{navy}Three Recommended Policy \& Ops Actions}
+\begin{enumerate}
+    \item \textbf{Target O/E outliers, not raw leaders:} Prioritize mobile primary care, diabetes/COPD coaching, and urgent-care diversion in counties with O/E $\geq$ 1.15.
+    \item \textbf{Align readmission penalties with equity:} Pair CMS/Medi-Cal transitional-care grants (7-day follow-up, medication reconciliation, food/transport support) with safety-net hospitals.
+    \item \textbf{Modernize payer-aware monitoring:} Refresh facility-level net revenue reporting beyond 2015 to pair real-time ED acuity tracking with financial sustainability metrics.
+\end{enumerate}
+\end{minipage}
+
+\sechead{7. Methodological Limitations \& Honest Scope}
+\begin{itemize}[leftmargin=1.2em,itemsep=0.5pt,topsep=0.5pt]
+    \item \textbf{Observational ecological design:} County- and hospital-level regressions document associations, not causal effects. Individual patient risk factors are unavailable in aggregate public releases.
+    \item \textbf{Temporal \& coding alignment:} CA HCAI PQI switches from ICD-9 (2005--2015) to ICD-10 (2016--2024); trends start in 2016. Facility revenue-by-payer ends in 2015; current payer mix uses 2025 county inpatient discharges.
+    \item \textbf{Privacy suppression:} Small-cell suppression in HCAI PQI (258 rows), county payer (39 rows), and CMS HRRP (963 rows) is strictly preserved as \texttt{NULL} + flags; Alpine and Sierra are excluded from county O/E regressions.
+    \item \textbf{Reproducibility:} Pipeline, 15 SQL QA checks, and interactive dashboard live at \href{https://ksitcode00.github.io/ca-healthcare-pulse/}{\underline{ksitcode00.github.io/ca-healthcare-pulse}}.
+\end{itemize}
+
+\end{document}
