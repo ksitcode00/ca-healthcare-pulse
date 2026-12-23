@@ -349,8 +349,72 @@ LIMIT 8;""",
     out_gj = DOCS_DATA / "ca_counties.geojson"
     out_gj.write_text(json.dumps(gj, separators=(",", ":")), encoding="utf-8")
 
+    # Export single geocoder-ready 4-sheet Excel workbook for Tableau Public Web Authoring
+    tableau_dir = ROOT / "exports" / "tableau"
+    tableau_dir.mkdir(parents=True, exist_ok=True)
+    xlsx_path = tableau_dir / "ca_healthcare_pulse_tableau_master.xlsx"
+    t_counties = pd.DataFrame({
+        "Country": "United States",
+        "State": "California",
+        "County": counties_df["county_name"],
+        "CA_Region": counties_df["ca_region"],
+        "Adult_Pop_18Plus": counties_df["adult_population_18plus"],
+        "PQI90_Obs_Rate": counties_df["pqi_overall_obs_rate"],
+        "PQI90_RiskAdj_Rate": counties_df["pqi_overall_risk_adj_rate"],
+        "Expected_PQI90_Rate": counties_df["expected_pqi_rate"],
+        "EB_OE_Ratio": counties_df["eb_oe_ratio"],
+        "OE_Status": counties_df["oe_status"],
+        "MediCal_Share_Pct": counties_df["medi_cal_share_pct"],
+        "Physician_Per_100k": counties_df["physician_per_100k"],
+        "Uninsured_Pct": counties_df["uninsured_pct"],
+        "Diabetes_Pct": counties_df["diabetes_pct"],
+        "Avg_2024_Margin_Pct": counties_df["avg_hosp_operating_margin_pct_2024"],
+        "HRRP_Penalized_Pct": counties_df["hrrp_penalized_pct"],
+    })
+    t_hospitals = pd.DataFrame({
+        "CCN": hospitals_df["ccn"],
+        "Facility_Name": hospitals_df["facility_name"],
+        "City": hospitals_df["city"],
+        "State": "California",
+        "County": hospitals_df["county_name"],
+        "Ownership_Group": hospitals_df["ownership_group"],
+        "Star_Rating": hospitals_df["star_rating"],
+        "Condition": hospitals_df["condition_label"],
+        "Excess_Readmission_Ratio": hospitals_df["excess_readmission_ratio"],
+        "Penalized_Flag": hospitals_df["is_penalized_err"].map({True: "Penalized", False: "At/Below Benchmark"}),
+        "Hosp_MediCal_2024_Pct": hospitals_df["hosp_medi_cal_share_2024"],
+        "Hosp_Op_Margin_2024_Pct": hospitals_df["hosp_op_margin_2024"],
+        "Staffed_Beds": hospitals_df["staffed_beds"],
+    })
+    t_payer = p24_df.rename(columns={
+        "payer_group": "Payer_Group",
+        "total_discharges": "Total_Discharges",
+        "total_net_revenue": "Total_Net_Revenue",
+        "discharge_share_pct": "Discharge_Share_Pct",
+        "revenue_share_pct": "Revenue_Share_Pct",
+        "share_gap_pp": "Share_Gap_PP",
+        "net_rev_per_discharge_all_care": "Net_Rev_Per_Discharge_Combined",
+    })
+    t_ed = ed_df.rename(columns={
+        "year": "Year",
+        "ca_region": "CA_Region",
+        "facility_count": "Facility_Count",
+        "ed_treat_and_release": "ED_Treat_And_Release",
+        "ed_admitted_inpatient": "ED_Admitted_Inpatient",
+        "ed_total_encounters": "ED_Total_Encounters",
+        "admit_conversion_pct": "Admit_Conversion_Pct",
+        "encounters_index_2019": "Encounters_Index_2019",
+        "admits_index_2019": "Admits_Index_2019",
+    })
+    with pd.ExcelWriter(xlsx_path, engine="openpyxl") as writer:
+        t_counties.to_excel(writer, sheet_name="Counties_58_OE", index=False)
+        t_hospitals.to_excel(writer, sheet_name="Hospitals_HRRP_2024", index=False)
+        t_payer.to_excel(writer, sheet_name="Payer_Gap_2024", index=False)
+        t_ed.to_excel(writer, sheet_name="ED_Recovery_2012_2025", index=False)
+
     con.close()
     print(f"Exported v2 dashboard_payload.json ({out_json.stat().st_size:,} bytes) | {len(payload['counties'])} counties | {len(payload['hospitals_hrrp'])} hospital rows | {len(payload['sql_playground'])} SQL queries")
+    print(f"Exported Tableau master workbook ({xlsx_path.stat().st_size:,} bytes) -> {xlsx_path.name}")
     return 0
 
 

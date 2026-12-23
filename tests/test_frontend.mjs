@@ -36,4 +36,7 @@ test("HTML contains no stale hardcoded headline metrics and references required 
   assert.ok(fs.existsSync(path.join(ROOT, "docs/app.js")));
   assert.ok(fs.existsSync(path.join(ROOT, "docs/CA_Healthcare_Policy_Brief.pdf")));
   assert.ok(fs.existsSync(path.join(ROOT, "docs/.nojekyll")));
+  const dbtDocsPath = path.join(ROOT, "docs/dbt-docs/index.html");
+  assert.ok(fs.existsSync(dbtDocsPath), "docs/dbt-docs/index.html missing");
+  assert.ok(fs.statSync(dbtDocsPath).size > 50_000, "docs/dbt-docs/index.html unexpectedly small");
 });

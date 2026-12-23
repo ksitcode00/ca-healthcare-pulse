@@ -6,7 +6,7 @@
 
 [← Back to my analytics portfolio](https://github.com/ksitcode00/portfolio-project)
 
-**[Open Live Bilingual Dashboard](https://ksitcode00.github.io/ca-healthcare-pulse/)** · **[Download 2-Page Policy Brief (PDF)](docs/CA_Healthcare_Policy_Brief.pdf)** · **[Methodology](docs_meta/methodology.md)** · **[Data Dictionary](docs_meta/data_dictionary.md)** · **[Tableau Extracts](exports/tableau/README.md)**
+**[Open Live Bilingual Dashboard](https://ksitcode00.github.io/ca-healthcare-pulse/)** · **[Live dbt Lineage & Docs](https://ksitcode00.github.io/ca-healthcare-pulse/dbt-docs/)** · **[Download 2-Page Policy Brief (PDF)](docs/CA_Healthcare_Policy_Brief.pdf)** · **[Methodology](docs_meta/methodology.md)** · **[Data Dictionary](docs_meta/data_dictionary.md)** · **[Tableau Bundle](exports/tableau/README.md)**
 
 ![California Healthcare Pulse live interactive bilingual dashboard](figures/dashboard_preview.png)
 
@@ -36,7 +36,47 @@
 
 ---
 
-## Architecture & Repository Layout
+## Architecture & Data Lineage
+
+```mermaid
+flowchart LR
+    subgraph SRC["14 Official Public Sources (117,265 rows)"]
+        A1["CA HCAI PQI, ED, Payer & HADR 2024"]
+        A2["CA Official OSHPD-CCN Crosswalk"]
+        A3["CMS HRRP, Hospital Info & MS-DRG"]
+        A4["CDC PLACES SDOH & CA GeoJSON"]
+    end
+
+    subgraph DUCK["DuckDB Star-Schema Warehouse"]
+        B1["01_staging.sql (norm_county macro, ICD-9/10 & suppression flags)"]
+        B2["02_star_schema.sql (5 dims, 8 facts, M&A split rollup)"]
+        B3["03_analytics_marts.sql (CTEs, window fns, 100% HRRP match)"]
+        B4["04_data_quality_checks.sql (18/18 QA PASS)"]
+    end
+
+    subgraph DBT["dbt-duckdb Layer"]
+        C1["3 staging views"]
+        C2["fct_county_scorecard_2024 (58 rows)"]
+        C3["fct_hospital_equity_2024 (1,644 rows)"]
+        C4["16/16 dbt tests PASS + Static Lineage Docs"]
+    end
+
+    subgraph OUT["Executive & BI Delivery"]
+        D1["Models: EB Funnel, MixedLM/DiD & Hospital HRRP"]
+        D2["Bilingual Dashboard + Net-ROI Simulator (GitHub Pages)"]
+        D3["2-Page LaTeX Policy Brief PDF"]
+        D4["Tableau Master Workbook (.xlsx) & 11 CSVs"]
+    end
+
+    A1 & A2 & A3 & A4 --> B1 --> B2 --> B3 --> B4
+    B2 & B3 --> C1 --> C2 & C3 --> C4
+    B3 & B4 --> D1 --> D2 & D3
+    B3 --> D4
+```
+
+**[Explore the interactive dbt docs & full column-level lineage DAG →](https://ksitcode00.github.io/ca-healthcare-pulse/dbt-docs/)**
+
+### Repository Layout
 
 ```text
 ca-healthcare-pulse/

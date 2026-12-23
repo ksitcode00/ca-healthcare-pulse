@@ -34,11 +34,14 @@ jobs:
       - name: Rebuild DuckDB warehouse and run 18 SQL QA checks
         run: python scripts/02_build_warehouse.py
 
-      - name: Run dbt-duckdb models and 16 automated data tests
+      - name: Run dbt-duckdb models, 16 data tests, and static lineage docs
         working-directory: dbt_project
         run: |
           dbt run --profiles-dir .
           dbt test --profiles-dir .
+          dbt docs generate --profiles-dir . --static
+          mkdir -p ../docs/dbt-docs
+          cp target/static_index.html ../docs/dbt-docs/index.html
 
       - name: Refit risk-adjusted, longitudinal, and HRRP equity models
         run: python scripts/03_statistical_models.py
@@ -58,7 +61,7 @@ jobs:
           if git diff --quiet docs/data/dashboard_payload.json data/processed/model_results.json exports/tableau/; then
             echo "No substantive data changes detected; keeping existing snapshot."
           else
-            git add docs/data/dashboard_payload.json docs/data/ca_counties.geojson data/raw/manifest.json data/processed/model_results.json exports/tableau/
+            git add docs/data/dashboard_payload.json docs/data/ca_counties.geojson docs/dbt-docs/index.html data/raw/manifest.json data/processed/model_results.json exports/tableau/
             git commit -m "chore(data): automated monthly refresh (QA 18/18 + dbt 16/16 passed)"
             git push
           fi
